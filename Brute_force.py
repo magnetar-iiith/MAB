@@ -126,7 +126,7 @@ for iter in range(NUMBER_OF_ITERATIONS):
     plt.ylabel("Reward")
     plt.title("Comparing Rewards")
     plt.legend()
-    plt.savefig(dest_folder + str(k + 1) + ".jpg")
+    plt.savefig(dest_folder + str(iter + 1) + ".jpg")
     plt.clf()
 
 
