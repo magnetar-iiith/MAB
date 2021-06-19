@@ -7,12 +7,8 @@ dest_folder = "./GraphsDP/"
 
 """ main code """
 N = 10  # Number of workers
-T = 100  # Number of tasks
-Budget = list(range(1, 11))
-# Budget = [3]
-factor = 100
-for i in range(len(Budget)):
-    Budget[i] = Budget[i] * 100
+T = 30  # Number of tasks
+Budget = list(range(10, 3001, 10))
 
 worst_approx_ratio = 0  # Opt / Algo
 average_approx_ratio = 0  # Opt / Algo
@@ -83,7 +79,7 @@ def dp_algo(Worker, B):
 
 
 """ Run multiple times """
-NUMBER_OF_ITERATIONS = 1000
+NUMBER_OF_ITERATIONS = 100
 for iter in range(NUMBER_OF_ITERATIONS):
     print("Iteration", str(iter + 1))
 
@@ -92,6 +88,7 @@ for iter in range(NUMBER_OF_ITERATIONS):
     value = 1
     cost = 2
     bangperbuck = 3
+    factor = 10
     for i in range(N):
         mu_i = randint(factor // 10, factor)
         c_i = randint(factor // 10, factor)
@@ -144,7 +141,7 @@ print()
 
 
 """ Saving meta data about the experiment to file """
-f = open(dest_folder + "worst_output.txt", "w")
+f = open(dest_folder + "meta_data.txt", "w")
 f.write("N = " + str(N))
 f.write("\n")
 f.write("T = " + str(T))
