@@ -21,11 +21,11 @@ factor = 1
 alpha = 2
 
 """ Debug / Test. Uncomment line to overwrite existing value """
-# N = 10  # Number of workers
-# T = 10000  # Number of tasks
-Budget = list(range(1000, 7001, 300))
+N = 3  # Number of workers
+T = 3  # Number of tasks
+Budget = list(range(10, 101, 10))
 # batch_size = 100
-NUMBER_OF_ITERATIONS = 10
+NUMBER_OF_ITERATIONS = 100
 
 """ Enumerating Indices """
 id = 0
@@ -90,7 +90,7 @@ def greedy_algo(Worker, B, T):
     Reward = 0
     for t in range(T):
         Reward += f(Set_of_superarms[t])
-    return Reward, Set_of_superarms
+    return round(Reward, 5), Set_of_superarms
 
 
 """ Optimal DP Algorithm """
@@ -129,7 +129,7 @@ def dp_algo(Worker, B, T):
         for t in range(freq[i]):
             Set_of_superarms[t].append(Worker[i])
 
-    return dp[N - 1][B], Set_of_superarms
+    return round(dp[N - 1][B], 5), Set_of_superarms
 
 
 """ UCB helper functions """
@@ -177,6 +177,10 @@ def UCB(N, T, B, Worker, oracle):
                 min(mu_hat[i] + sqrt(alpha * log(t + 1) / N_selected_count[i]), factor),
                 5,
             )
+            Estimated_Worker[i][bangperbuck] = round(
+                Estimated_Worker[i][value] / Estimated_Worker[i][cost], 5
+            )
+        Estimated_Worker.sort(key=lambda x: x[id], reverse=False)
         if oracle == "greedy":
             _, selected_superarms = greedy_algo(
                 Estimated_Worker, B - budget_consumed, T - t
@@ -228,11 +232,14 @@ def epsilon_greedy(idx, N, T, B, Worker, explore_budget, oracle):
     Estimated_Worker = deepcopy(Worker)
     for i in range(N):
         Estimated_Worker[i][value] = mu_hat[i]
+        Estimated_Worker[i][bangperbuck] = round(
+            Estimated_Worker[i][value] / Estimated_Worker[i][cost], 5
+        )
     if oracle == "greedy":
         _, exploit_allocation = greedy_algo(
             Estimated_Worker, B - budget_consumed, T - t
         )
-    if oracle == "dp":
+    elif oracle == "dp":
         _, exploit_allocation = dp_algo(Estimated_Worker, B - budget_consumed, T - t)
     exploit_reward = 0
     for superarm in exploit_allocation:
@@ -258,10 +265,10 @@ Regret_Budget_Separated_DP = [[0 for _ in range(len(Budget))] for _ in range(2)]
 for iter in range(NUMBER_OF_ITERATIONS):
     print("Iteration", str(iter + 1))
 
-    """ Setting up the worker """
+    """Setting up the worker"""
     Worker = []
     for i in range(N):
-        mu_i = uniform(factor / 10, factor)
+        mu_i = round(uniform(factor / 10, factor), 5)
         c_i = randint(1, 10)
         Worker.append([i, mu_i, c_i, round(mu_i / c_i, 5)])
     Worker.sort(key=lambda x: x[bangperbuck], reverse=True)
@@ -270,12 +277,13 @@ for iter in range(NUMBER_OF_ITERATIONS):
     Reward_from_Greedy_Algorithm = []
     Reward_from_DP_Algorithm = []
     for b in range(len(Budget)):
-        # print("Budget", str(Budget[b]))
+        # print("Budget =", str(Budget[b]))
         reward_greedy, _ = greedy_algo(Worker, Budget[b], T)
         Reward_from_Greedy_Algorithm.append(reward_greedy)
         if dp_enabled is True:
             reward_dp, _ = dp_algo(Worker, Budget[b], T)
             Reward_from_DP_Algorithm.append(reward_dp)
+        Worker.sort(key=lambda x: x[id], reverse=False)
 
         oracle = "greedy"
         """ UCB """
@@ -314,7 +322,6 @@ for b in range(len(Budget)):
             Regret_Budget_Separated_DP[idx][b] = round(
                 Regret_Budget_Separated_DP[idx][b] / NUMBER_OF_ITERATIONS, 5
             )
-
 
 """ Plotting the Graphs and saving them """
 
