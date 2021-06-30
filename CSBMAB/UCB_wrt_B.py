@@ -12,10 +12,9 @@ dp_enabled = False
 N = 10  # Number of workers
 T = 100  # Number of tasks
 Budget = list(range(1000, 7001, 100))
-if dp_enabled is True:
-    Budget = list(range(1000, 6001, 500))
 NUMBER_OF_ITERATIONS = 1000
 if dp_enabled is True:
+    Budget = list(range(1000, 6001, 500))
     NUMBER_OF_ITERATIONS = 30
 batch_size = 1
 factor = 1
@@ -24,9 +23,9 @@ alpha = 2
 """ Debug / Test. Uncomment line to overwrite existing value """
 # N = 10  # Number of workers
 # T = 10000  # Number of tasks
-# Budget = list(range(1000, 8001, 1000))
+Budget = list(range(1000, 7001, 300))
 # batch_size = 100
-# NUMBER_OF_ITERATIONS = 5
+NUMBER_OF_ITERATIONS = 10
 
 """ Enumerating Indices """
 id = 0
@@ -137,12 +136,12 @@ def dp_algo(Worker, B, T):
 
 
 def observe(Worker, i):
-    # return round(triangular(factor / 10, factor, Worker[i][value]), 5)
-    rand_val = uniform(0, 1)
-    if rand_val > Worker[i][value]:
-        return 1
-    else:
-        return 0
+    return round(triangular(factor / 10, factor, Worker[i][value]), 5)
+    # rand_val = uniform(0, 1)
+    # if rand_val > Worker[i][value]:
+    #     return 1
+    # else:
+    #     return 0
 
 
 def update_estimate(mu_hat, observed_val, N_selected_count):
@@ -187,7 +186,7 @@ def UCB(N, T, B, Worker, oracle):
                 Estimated_Worker, B - budget_consumed, T - t
             )
         for task_number in range(batch_size):
-            if t + task_number > len(selected_superarms):
+            if task_number >= len(selected_superarms):
                 break
             expected_observed_reward = []
             for arm in selected_superarms[task_number]:
