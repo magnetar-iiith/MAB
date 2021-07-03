@@ -1,14 +1,14 @@
 import math
 
-def segregate(producers, n_prods, alpha):
+def segregate(producers, n_prods, alpha, qualities, constR):
     S1, S2, S3, S4 = [], [], [], []
     for i in range(n_prods):
         prod = producers[i]
-        if(prod.q >= alpha and prod.r >= 0):
+        if(qualities[prod.index] >= alpha and getReward(constR,qualities,prod) >= 0):
             S1.append(prod)
-        elif(prod.q > alpha and prod.r < 0):
+        elif(qualities[prod.index] > alpha and getReward(constR, qualities, prod) < 0):
             S2.append(prod)
-        elif(prod.q < alpha and prod.r > 0):
+        elif(qualities[prod.index] < alpha and getReward(constR, qualities, prod) > 0):
             S3.append(prod)
         else:
             S4.append(prod)
@@ -25,7 +25,7 @@ def getReward(constR,qualities,producer):
 
 def dpss(producers, alpha, qualityEstimate,constR):
     n_prods = len(producers)
-    S1, S2, S3, S4 = segregate(producers, n_prods, alpha)
+    S1, S2, S3, S4 = segregate(producers, n_prods, alpha, qualityEstimate, constR)
     x = [0 for i in range(n_prods)]
     d = 0
 

@@ -1,5 +1,4 @@
 import math 
-from producer import Producer
 from oracle import dpss
 class Learner():
     def __init__(self,index,numberOfProducers,tau,targetQuality):
@@ -17,7 +16,8 @@ class Learner():
         self.history = []   #Record of past pulls
 
     def updateUCB(self, currentRound):  # Updating UCB estimates for each of the producer
-        self.ucbCoeff = [(math.sqrt((3*math.log(currentRound))/(2*self.numberOfTimesArmPulled[i]))) for i in range(self.numberOfProducers)] 
+        # self.ucbCoeff = [(math.sqrt((3*math.log(currentRound))/(2*self.numberOfTimesArmPulled[i]))) for i in range(self.numberOfProducers)] 
+        self.ucbCoeff = self.ucbCoeff
 
     def playAllocationOwn(self,allocation,currentRound,producers): # Observing realization of arm pulls and updating estimates
         qualityRealization = []
