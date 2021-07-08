@@ -10,17 +10,17 @@ if dp_enabled is True:
     NUMBER_OF_ITERATIONS = 30
 else:
     Budget = list(range(1000, 7001, 100))
-    NUMBER_OF_ITERATIONS = 1000
+    NUMBER_OF_ITERATIONS = 300
 batch_size = 1
 factor = 1
 alpha = 2
 
 """ Debug / Test. Uncomment line to overwrite existing value """
 N = 10  # Number of workers
-T = 100  # Number of tasks
-Budget = list(range(100, 6001, 100))
+# T = 100  # Number of tasks
+# Budget = list(range(1000, 1001, 500))
 # batch_size = 100
-NUMBER_OF_ITERATIONS = 50
+# NUMBER_OF_ITERATIONS = 50
 
 
 """ Set Up """

@@ -5,10 +5,10 @@ from CommonFunctions import *
 dp_enabled = False
 N = 10  # Number of workers
 Budget = list(range(1000, 3001, 1000))  # Number of tasks
-Tasks = list(range(300, 3901, 300))
+Tasks = list(range(400, 4001, 400))
 if dp_enabled is True:
     Tasks = list(range(10, 101, 10))
-NUMBER_OF_ITERATIONS = 1000
+NUMBER_OF_ITERATIONS = 300
 if dp_enabled is True:
     NUMBER_OF_ITERATIONS = 30
 batch_size = 1
@@ -16,11 +16,11 @@ factor = 1
 alpha = 2
 
 """ Debug / Test. Uncomment line to overwrite existing value """
-# N = 10  # Number of workers
-Tasks = list(range(100, 1001, 100))  # Number of tasks
-Budget = list(range(1000, 3001, 1000))
-# batch_size = 100
-NUMBER_OF_ITERATIONS = 5
+# N = 6  # Number of workers
+# Tasks = list(range(100, 101, 30))  # Number of tasks
+# Budget = list(range(1000, 1001, 500))
+# # batch_size = 100
+# NUMBER_OF_ITERATIONS = 50
 
 
 """ Set Up """
@@ -44,7 +44,7 @@ for iter in range(NUMBER_OF_ITERATIONS):
     """ Setting up the worker """
     Worker = []
     for i in range(N):
-        mu_i = uniform(factor / 10, factor)
+        mu_i = round(uniform(factor / 10, factor), 5)
         c_i = randint(1, 10)
         Worker.append([i, mu_i, c_i, round(mu_i / c_i, 5)])
     Worker.sort(key=lambda x: x[bangperbuck], reverse=True)
@@ -71,10 +71,10 @@ for iter in range(NUMBER_OF_ITERATIONS):
 
             """ Epsilon Greedy """
             """ 0: eB = B^(1/2)      1: eB = B^(2/3) """
-            for idx in range(1):
+            for idx in range(2):
                 Regret_Budget_Separated_Greedy[b][idx][
                     t
-                ] = reward_greedy - epsilon_greedy(
+                ] += reward_greedy - epsilon_greedy(
                     idx, N, Tasks[t], Budget[b], Worker, epsilonB[idx][b], oracle
                 )
 
@@ -88,15 +88,15 @@ for iter in range(NUMBER_OF_ITERATIONS):
                 """ Epsilon Greedy """
                 """ 0: eB = B^(1/2)      1: eB = B^(2/3) """
                 for idx in range(2):
-                    Regret_Budget_Separated_DP[b][idx][t] = reward_dp - epsilon_greedy(
+                    Regret_Budget_Separated_DP[b][idx][t] += reward_dp - epsilon_greedy(
                         idx, N, Tasks[t], Budget[b], Worker, epsilonB[idx][b], oracle
                     )
 
 """ Taking Average Regret over Iterations """
 for b in range(len(Budget)):
     for t in range(len(Tasks)):
-        # Regret_Greedy[b][t] = round(Regret_Greedy[b][t] / NUMBER_OF_ITERATIONS, 5)
-        for idx in range(1):
+        Regret_Greedy[b][t] = round(Regret_Greedy[b][t] / NUMBER_OF_ITERATIONS, 5)
+        for idx in range(2):
             Regret_Budget_Separated_Greedy[b][idx][t] = round(
                 Regret_Budget_Separated_Greedy[b][idx][t] / NUMBER_OF_ITERATIONS, 5
             )
@@ -107,25 +107,26 @@ for b in range(len(Budget)):
                     Regret_Budget_Separated_DP[b][idx][t] / NUMBER_OF_ITERATIONS, 5
                 )
 
+# print(Regret_Budget_Separated_Greedy)
 
 """ Plotting the Graphs and saving them """
 
 
 def plot_graph():
     for b in range(len(Budget)):
-        # plt.plot(
-        #     Tasks, Regret_Greedy[b], label="greedy ucb for budget = " + str(Budget[b])
-        # )
+        plt.plot(
+            Tasks, Regret_Greedy[b], label="greedy ucb for budget = " + str(Budget[b])
+        )
         plt.plot(
             Tasks,
             Regret_Budget_Separated_Greedy[b][0],
             label="greedy epsilon 1/2 for budget = " + str(Budget[b]),
         )
-        # plt.plot(
-        #     Tasks,
-        #     Regret_Budget_Separated_Greedy[b][1],
-        #     label="greedy epsilon 2/3 for budget = " + str(Budget[b]),
-        # )
+        plt.plot(
+            Tasks,
+            Regret_Budget_Separated_Greedy[b][1],
+            label="greedy epsilon 2/3 for budget = " + str(Budget[b]),
+        )
         if dp_enabled is True:
             plt.plot(Tasks, Regret_DP[b], label="dp ucb for budget = " + str(Budget[b]))
             plt.plot(
@@ -133,11 +134,11 @@ def plot_graph():
                 Regret_Budget_Separated_DP[b][0],
                 label="dp epsilon 1/2 for budget = " + str(Budget[b]),
             )
-            # plt.plot(
-            #     Tasks,
-            #     Regret_Budget_Separated_DP[b][1],
-            #     label="dp epsilon 2/3 for budget = " + str(Budget[b]),
-            # )
+            plt.plot(
+                Tasks,
+                Regret_Budget_Separated_DP[b][1],
+                label="dp epsilon 2/3 for budget = " + str(Budget[b]),
+            )
 
     plt.xlabel("Tasks")
     plt.ylabel("Regret")
@@ -163,20 +164,19 @@ def write_metadata_to_file(filename):
     f.write("\n")
     f.write("Tasks = " + str(Tasks))
     f.write("\n")
+    f.write("NUMBER_OF_ITERATIONS = " + str(NUMBER_OF_ITERATIONS))
+    f.write("\n")
     f.write("\n")
     f.write("Budget = " + str(Budget))
     f.write("\n")
     f.write("\n")
 
-    # f.write("Regret_Greedy = " + str(Regret_Greedy))
-    # f.write("\n")
-    # f.write("\n")
+    f.write("Regret_Greedy = " + str(Regret_Greedy))
+    f.write("\n")
+    f.write("\n")
     f.write("Regret_epsilon = " + str(Regret_Budget_Separated_Greedy))
     f.write("\n")
     f.write("\n")
-    # f.write("Regret_epsilon_2/3 = " + str(Regret_Budget_Separated_Greedy[1]))
-    # f.write("\n")
-    # f.write("\n")
     f.write("Reward_from_Greedy_Algorithm = " + str(Reward_from_Greedy_Algorithm))
     f.write("\n")
     f.write("\n")
@@ -188,9 +188,6 @@ def write_metadata_to_file(filename):
         f.write("Regret_epsilon = " + str(Regret_Budget_Separated_DP))
         f.write("\n")
         f.write("\n")
-        # f.write("Regret_epsilon_2/3 = " + str(Regret_Budget_Separated_DP[1]))
-        # f.write("\n")
-        # f.write("\n")
         f.write("Reward_from_DP_Algorithm = " + str(Reward_from_DP_Algorithm))
         f.write("\n")
 
