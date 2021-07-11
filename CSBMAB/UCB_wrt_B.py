@@ -4,13 +4,13 @@ from CommonFunctions import *
 """ Set Parameters """
 dp_enabled = False
 N = 10  # Number of workers
-T = 100  # Number of tasks
+T = 10000  # Number of tasks
 if dp_enabled is True:
     Budget = list(range(1000, 6001, 500))
     NUMBER_OF_ITERATIONS = 30
 else:
-    Budget = list(range(1000, 7001, 100))
-    NUMBER_OF_ITERATIONS = 300
+    Budget = list(range(1000, 50001, 1000))
+    NUMBER_OF_ITERATIONS = 1
 batch_size = 1
 factor = 1
 alpha = 2
