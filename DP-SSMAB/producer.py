@@ -9,8 +9,8 @@ class Producer():
         self.__remainingCapacity = capacity #Remaining capacity for any particular round
         
     def returnQualities(self,size): #Returns reward realization of arm pulls
-        X = bernoulli(self.__quality)
-        return X.rvs(size)
+        X = bernoulli(self.__quality/100)
+        return X.rvs(size)*100
 
     def getCapacity(self): #get function for max capacity
         return self.__capacity

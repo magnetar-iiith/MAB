@@ -1,4 +1,5 @@
 from oracle import dpss
+import numpy as np
 
 def perfectSync(producers,learners,learnerIndex,currentRound):
     currentLearner = None
@@ -12,24 +13,50 @@ def perfectSync(producers,learners,learnerIndex,currentRound):
                 currentLearner.unreportedUnitsProcured,
                 currentLearner.unreportedNumberOfTimesArmPulled,
                 currentRound)
+    currentLearner.resetUnreported()
 
 
-def noisySync(producers, learners, learnerIndex, allocation, realizations, currentRound):
+def noisyLaplacianSync(producers, learners, learnerIndex, currentRound,epsilon):
+    currentLearner = None
+    for learner in learners:
+        if learner.index == learnerIndex:
+            currentLearner = learner
     for learner in learners:
         if learner.index != learnerIndex:
-            # Add noise to the allocation and realization here
-            learner.playAllocationExternal(allocation,currentRound,producers,realizations)
+            unitsProcured = []
+            observed = []
+            # Adding Laplacian noise
+            for prod in producers:
+                if currentLearner.unreportedUnitsProcured[prod.index] != 0:
+                    unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity()/epsilon))))
+                    ratio  = unitsProcured[prod.index] / currentLearner.unreportedUnitsProcured[prod.index]
+                    observed.append(round(currentLearner.unreportedObservedQualities[prod.index]*ratio))
+                else:
+                    unitsProcured.append(currentLearner.unreportedUnitsProcured[prod.index])
+                    observed.append(
+                        currentLearner.unreportedObservedQualities[prod.index])
+            # Sync using noisy values
+            learner.playAllocationExternal(
+                observed,
+                unitsProcured,
+                currentLearner.unreportedNumberOfTimesArmPulled,
+                currentRound)
+    currentLearner.resetUnreported()
 
-def estimatedRewardForAllocation(actualQuality, allocation):
+def noisySubSamplingSync(producers, learners, learnerIndex, currentRound, epsilon):
+    # Subsampling code here
+    print()
+
+def estimatedRewardForAllocation(actualQuality, allocation,costs):
     reward = 0
     for i in range(len(actualQuality)):
-        reward += actualQuality[i]*allocation[i]
+        reward += (actualQuality[i]-costs[i])*allocation[i]
     return reward
 
-def calculateRegret(quality,optimalAllocation,playedAllocation):
+def calculateRegret(quality,optimalAllocation,playedAllocation,costs):
     regret = 0
-    optimalRewardEstimation = estimatedRewardForAllocation(quality,optimalAllocation)
-    choosenRewardEstimation = estimatedRewardForAllocation(quality,playedAllocation)
+    optimalRewardEstimation = estimatedRewardForAllocation(quality,optimalAllocation,costs)
+    choosenRewardEstimation = estimatedRewardForAllocation(quality,playedAllocation,costs)
     return optimalRewardEstimation - choosenRewardEstimation
 
 def averageQualityForAllocation(quality, allocation):
@@ -38,7 +65,7 @@ def averageQualityForAllocation(quality, allocation):
     for i in range(len(allocation)):
         totalQuantity += allocation[i]
         totalQuality += allocation[i]*quality[i]
-    return totalQuality/totalQuantity
+    return totalQuality/max(1,totalQuantity)
 
 def optimalAllocation(producers, alpha, quality, contR):
     return dpss(producers,alpha,quality,contR)

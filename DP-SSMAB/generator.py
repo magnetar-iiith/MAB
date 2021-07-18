@@ -19,7 +19,7 @@ def generatProducers():
 
     f = open(producerFileName,'w')
     for i in range(noOfProducers):
-        entry = str(i) + "," + str(int(round(random.random(),2)*100)) + "," + str(int(round(random.random(),2)*100)) + "," + str(random.randint(1,4)) +"\n"
+        entry = str(i) + "," + str(random.randint(1,100)) + "," + str(random.randint(1,100)) + "," + str(random.randint(1,4)) +"\n"
         f.write(entry)
     f.close()
 
