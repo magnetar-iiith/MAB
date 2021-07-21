@@ -26,7 +26,7 @@ def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearn
     return producers, learners, perfectLearners, noisyLearners, Quality, costs
 
 
-def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, ActualQuality, allocationOptimal,targetQuality,noOfLearners,Synchronisation,costs,epsilon):
+def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, ActualQuality, allocationOptimal,targetQuality,noOfLearners,Synchronisation,costs,epsilon,delta,subsampling,gamma):
     roundWiseRegret = [0 for i in range(noOfRounds)]
     roundWiseQuality = [0 for i in range(noOfRounds)]
     for i in range(noOfRounds):
@@ -46,9 +46,9 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
             if Synchronisation == 1:
                 perfectSync(Producers,Learners,learner.index,i)
             elif Synchronisation == 2:
-                noisyLaplacianSync(Producers,Learners,learner.index,i,epsilon)
+                noisyLaplacianSync(Producers,Learners,learner.index,i,epsilon,subsampling,gamma)
             elif Synchronisation == 3:
-                noisySubSamplingSync(Producers,Learners,learner.index,i,epsilon)
+                noisyGaussianSync(Producers,Learners,learner.index,i,epsilon,delta,subsampling,gamma)
             j += 1       
             diff = [(abs(learner.qualityEstimates[k] - ActualQuality[k])/ActualQuality[k]) for k in range(noOfProducers)]
             avgDiff = sum(diff)/len(diff)
@@ -72,8 +72,10 @@ def main():
         print("parameters.txt doesn't contain parameters in right format. Format - <noOfRounds>,<noOfProducers>,<noOfLearners>,<targetQuality>,<tau>")
         return
     epsilon = 0.5
+    delta = 10e-5
+    gamma = 0.5
     numberOfSimulations = 5
-    generatProducers()
+    # generatProducers()
     figure, axis = plt.subplots(1, 2)
 
     axis[0].set_title("Round wise regret comparision")
@@ -96,9 +98,12 @@ def main():
         totalRegrets = [[] for i in range(noOfLearners)]
         averageQualities = [[] for m in range(noOfLearners)]
         # Main Loop
-        roundWiseRegretIndivisual, roundWiseQualityIndivisual = playRounds(noOfRounds=noOfRounds,Learners=Learners,tau=tau,noOfProducers=noOfProducers,Producers=Producers,constR=constR,ActualQuality=ActualQuality,allocationOptimal=allocationOptimal,targetQuality=targetQuality,noOfLearners=noOfLearners,Synchronisation=0,costs=costs,epsilon=epsilon)
-        roundWiseRegretSynchronised, roundWiseQualitySynchronised = playRounds(noOfRounds=noOfRounds,Learners=perfectLearners,tau=tau,noOfProducers=noOfProducers,Producers=Producers,constR=constR,ActualQuality=ActualQuality,allocationOptimal=allocationOptimal,targetQuality=targetQuality,noOfLearners=noOfLearners,Synchronisation=1,costs=costs,epsilon=epsilon)
-        roundWiseRegretNoisy, roundWiseQualityNoisy = playRounds(noOfRounds=noOfRounds, Learners=noisyLearners, tau=tau, noOfProducers=noOfProducers, Producers=Producers,constR=constR, ActualQuality=ActualQuality, allocationOptimal=allocationOptimal, targetQuality=targetQuality, noOfLearners=noOfLearners, Synchronisation=2, costs=costs, epsilon=epsilon)
+        # Red
+        roundWiseRegretIndivisual, roundWiseQualityIndivisual = playRounds(noOfRounds=noOfRounds,Learners=Learners,tau=tau,noOfProducers=noOfProducers,Producers=Producers,constR=constR,ActualQuality=ActualQuality,allocationOptimal=allocationOptimal,targetQuality=targetQuality,noOfLearners=noOfLearners,Synchronisation=0,costs=costs,epsilon=epsilon,delta=delta,subsampling=False,gamma=gamma)
+        # Green
+        roundWiseRegretSynchronised, roundWiseQualitySynchronised = playRounds(noOfRounds=noOfRounds,Learners=perfectLearners,tau=tau,noOfProducers=noOfProducers,Producers=Producers,constR=constR,ActualQuality=ActualQuality,allocationOptimal=allocationOptimal,targetQuality=targetQuality,noOfLearners=noOfLearners,Synchronisation=1,costs=costs,epsilon=epsilon,delta=delta,subsampling=False,gamma=gamma)
+        # Yellow
+        roundWiseRegretNoisy, roundWiseQualityNoisy = playRounds(noOfRounds=noOfRounds, Learners=noisyLearners, tau=tau, noOfProducers=noOfProducers, Producers=Producers,constR=constR, ActualQuality=ActualQuality, allocationOptimal=allocationOptimal, targetQuality=targetQuality, noOfLearners=noOfLearners, Synchronisation=2, costs=costs, epsilon=epsilon,delta=delta,subsampling=False,gamma=gamma)
 
         x = np.arange(0,noOfRounds)
         y1 = np.array(roundWiseRegretIndivisual)
@@ -107,9 +112,9 @@ def main():
         y4 = np.array(roundWiseQualitySynchronised)
         y5 = np.array(roundWiseRegretNoisy)
         y6 = np.array(roundWiseQualityNoisy)
-        axis[0].plot(x,y1,color="red",label="Unsync")
+        axis[0].plot(x, y1, color="red", label="Unsync")
         axis[0].plot(x, y2, color="green",label="Perfect Sync")
-        axis[0].plot(x, y5, color="yellow",label="Noisy Sync")
+        axis[0].plot(x, y5, color="yellow", label="Laplacian Sync")
         indivisualTotalRegrets.append(sum(roundWiseRegretIndivisual))
         perfectTotalRegrets.append(sum(roundWiseRegretSynchronised))
         noisyTotalRegrets.append(sum(roundWiseRegretNoisy))
@@ -120,7 +125,7 @@ def main():
     y_nos = np.array(noisyTotalRegrets)
     axis[1].plot(x_totalRegret, y_ind, "ro", label='Unsync')
     axis[1].plot(x_totalRegret, y_per, "g^", label='Perfect Sync')
-    axis[1].plot(x_totalRegret, y_nos, "ys", label='Noisy Sync')
+    axis[1].plot(x_totalRegret, y_nos, "ys", label='Laplacian Sync')
     axis[0].legend()
     axis[1].legend()
     plt.show()

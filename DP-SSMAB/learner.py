@@ -64,7 +64,7 @@ class Learner():
         return allocation
 
     def updateQualityEstimates(self): # Function to update quality estimates and ucb estimates
-        self.qualityEstimates = [self.observedQuality[i]/self.unitsProcured[i] for i in range(self.numberOfProducers)]
+        self.qualityEstimates = [self.observedQuality[i]/max(1,self.unitsProcured[i]) for i in range(self.numberOfProducers)]
         self.ucbEstimates = [min(100,self.qualityEstimates[i] + self.ucbCoeff[i]) for i in range(self.numberOfProducers)]
         # print(self.ucbEstimates)
 
