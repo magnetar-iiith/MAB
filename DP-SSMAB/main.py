@@ -8,14 +8,16 @@ import numpy as np
 def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearners,targetQuality,tau): #Initializing producers and learners
     learners = []
     perfectLearners = []
-    noisyLearners = []
+    laplacianLearners = []
+    gaussianLearners = []
     producers = []
     Quality = []
     costs = []
     for i in range( numberOfLearners ):
         learners.append(Learner(i,numberOfProducers,tau,targetQuality))
         perfectLearners.append(Learner(i, numberOfProducers, tau, targetQuality))
-        noisyLearners.append(Learner(i, numberOfProducers, tau, targetQuality))
+        laplacianLearners.append(Learner(i, numberOfProducers, tau, targetQuality))
+        gaussianLearners.append(Learner(i, numberOfProducers, tau, targetQuality))
 
     f = open(producerFileName, 'r')
     for i in range(numberOfProducers):
@@ -23,7 +25,7 @@ def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearn
         producers.append(Producer(int(index),int(cost),int(capacity),int(quality)))
         Quality.append(int(quality))
         costs.append(int(cost))
-    return producers, learners, perfectLearners, noisyLearners, Quality, costs
+    return producers, learners, perfectLearners, laplacianLearners, gaussianLearners,Quality, costs
 
 
 def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, ActualQuality, allocationOptimal,targetQuality,noOfLearners,Synchronisation,costs,epsilon,delta,subsampling,gamma):
@@ -76,24 +78,14 @@ def main():
     gamma = 0.5
     numberOfSimulations = 5
     # generatProducers()
-    figure, axis = plt.subplots(1, 2)
 
-    axis[0].set_title("Round wise regret comparision")
-    axis[0].set_xlabel("Rounds")
-    axis[0].set_ylabel("Regret")
-    axis[1].set_title("Total Regret comparision")
-    axis[1].set_xlabel("Simulation Number")
-    axis[1].set_ylabel("Total Regret")
-
-
-    indivisualTotalRegrets =[]
-    perfectTotalRegrets = []
-    noisyTotalRegrets = []    
+    indivisualTotalRegrets = [0 for i in range(noOfRounds)]
+    perfectTotalRegrets = [0 for i in range(noOfRounds)]
+    laplacianTotalRegrets = [0 for i in range(noOfRounds)]
+    gaussianTotalRegrets = [0 for i in range(noOfRounds)]
+    
     for simulationNumber in range(numberOfSimulations):
-        avgDeviationIndivisual = []
-        avgDeviationPerfect = []
-        avgDeviationNoisy = []
-        Producers, Learners, perfectLearners, noisyLearners, ActualQuality, costs = initializeLearnersProducers(producerFileName=producerFileName,numberOfLearners=noOfLearners,numberOfProducers=noOfProducers,targetQuality=targetQuality*1.1,tau=tau)
+        Producers, Learners, perfectLearners, noisyLearners, gaussianLearners ,ActualQuality, costs = initializeLearnersProducers(producerFileName=producerFileName,numberOfLearners=noOfLearners,numberOfProducers=noOfProducers,targetQuality=targetQuality*1.1,tau=tau)
         allocationOptimal = optimalAllocation(Producers, targetQuality, ActualQuality, constR)
         totalRegrets = [[] for i in range(noOfLearners)]
         averageQualities = [[] for m in range(noOfLearners)]
@@ -104,30 +96,31 @@ def main():
         roundWiseRegretSynchronised, roundWiseQualitySynchronised = playRounds(noOfRounds=noOfRounds,Learners=perfectLearners,tau=tau,noOfProducers=noOfProducers,Producers=Producers,constR=constR,ActualQuality=ActualQuality,allocationOptimal=allocationOptimal,targetQuality=targetQuality,noOfLearners=noOfLearners,Synchronisation=1,costs=costs,epsilon=epsilon,delta=delta,subsampling=False,gamma=gamma)
         # Yellow
         roundWiseRegretNoisy, roundWiseQualityNoisy = playRounds(noOfRounds=noOfRounds, Learners=noisyLearners, tau=tau, noOfProducers=noOfProducers, Producers=Producers,constR=constR, ActualQuality=ActualQuality, allocationOptimal=allocationOptimal, targetQuality=targetQuality, noOfLearners=noOfLearners, Synchronisation=2, costs=costs, epsilon=epsilon,delta=delta,subsampling=False,gamma=gamma)
+        # Blue
+        roundWiseRegretGaussian, roundWiseQualityGaussian = playRounds(noOfRounds=noOfRounds, Learners=gaussianLearners, tau=tau, noOfProducers=noOfProducers,Producers=Producers,constR=constR, ActualQuality=ActualQuality, allocationOptimal=allocationOptimal, targetQuality=targetQuality, noOfLearners=noOfLearners,Synchronisation=3, costs=costs, epsilon=epsilon,delta=delta,subsampling=False,gamma=gamma)
+        
+        indivisualTotalRegrets = [indivisualTotalRegrets[i] + roundWiseRegretIndivisual[i] for i in range(noOfRounds)]
+        perfectTotalRegrets = [perfectTotalRegrets[i] + roundWiseRegretSynchronised[i] for i in range(noOfRounds)]
+        laplacianTotalRegrets = [laplacianTotalRegrets[i] + roundWiseRegretNoisy[i] for i in range(noOfRounds)]
+        gaussianTotalRegrets = [gaussianTotalRegrets[i] + roundWiseRegretGaussian[i] for i in range(noOfRounds)]
 
-        x = np.arange(0,noOfRounds)
-        y1 = np.array(roundWiseRegretIndivisual)
-        y2 = np.array(roundWiseRegretSynchronised)
-        y3 = np.array(roundWiseQualityIndivisual)
-        y4 = np.array(roundWiseQualitySynchronised)
-        y5 = np.array(roundWiseRegretNoisy)
-        y6 = np.array(roundWiseQualityNoisy)
-        axis[0].plot(x, y1, color="red", label="Unsync")
-        axis[0].plot(x, y2, color="green",label="Perfect Sync")
-        axis[0].plot(x, y5, color="yellow", label="Laplacian Sync")
-        indivisualTotalRegrets.append(sum(roundWiseRegretIndivisual))
-        perfectTotalRegrets.append(sum(roundWiseRegretSynchronised))
-        noisyTotalRegrets.append(sum(roundWiseRegretNoisy))
-
-    x_totalRegret = np.arange(0,numberOfSimulations)
-    y_ind = np.array(indivisualTotalRegrets)
-    y_per = np.array(perfectTotalRegrets)
-    y_nos = np.array(noisyTotalRegrets)
-    axis[1].plot(x_totalRegret, y_ind, "ro", label='Unsync')
-    axis[1].plot(x_totalRegret, y_per, "g^", label='Perfect Sync')
-    axis[1].plot(x_totalRegret, y_nos, "ys", label='Laplacian Sync')
-    axis[0].legend()
-    axis[1].legend()
+    t1,t2,t3,t4 = 0, 0, 0, 0
+    y1,y2,y3,y4 = [], [], [], []
+    for i in range(noOfRounds):
+        t1 += indivisualTotalRegrets[i]
+        t2 += perfectTotalRegrets[i]
+        t3 += laplacianTotalRegrets[i]
+        t4 += gaussianTotalRegrets[i]
+        y1.append(t1/numberOfSimulations)
+        y2.append(t2/numberOfSimulations)
+        y3.append(t3/numberOfSimulations)
+        y4.append(t4/numberOfSimulations)
+    x = np.arange(0,noOfRounds)
+    plt.plot(x,y1,color="red",label="Unsync")
+    plt.plot(x,y2,color="Green",label="PerfectSync")
+    plt.plot(x,y3,color="Yellow",label="Laplacian Noise")
+    plt.plot(x,y4,color="Blue",label="Gaussian Noise")
+    plt.legend()
     plt.show()
 
 if __name__ == "__main__":
