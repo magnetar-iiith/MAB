@@ -32,7 +32,7 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
     roundWiseRegret = [0 for i in range(noOfRounds)]
     roundWiseQuality = [0 for i in range(noOfRounds)]
     for i in range(noOfRounds):
-        print("Round " + str(i))
+        # print("Round " + str(i))
         j = 0
         deviation = 0
         for learner in Learners:
@@ -41,7 +41,7 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
             else:
                 allocation = learner.getOptimalAllocation(Producers, constR)
             realization = learner.playAllocationOwn(allocation,i,Producers)
-            regret = calculateRegret(ActualQuality,allocationOptimal,allocation,costs)
+            regret = max(0,calculateRegret(ActualQuality,allocationOptimal,allocation,costs))
             avgQuality = averageQualityForAllocation(ActualQuality,allocation)
             roundWiseRegret[i] += regret
             roundWiseQuality[i] += (avgQuality - targetQuality)/noOfLearners
@@ -85,6 +85,7 @@ def main():
     gaussianTotalRegrets = [0 for i in range(noOfRounds)]
     
     for simulationNumber in range(numberOfSimulations):
+        print("Simulation Number " + str(simulationNumber))
         Producers, Learners, perfectLearners, noisyLearners, gaussianLearners ,ActualQuality, costs = initializeLearnersProducers(producerFileName=producerFileName,numberOfLearners=noOfLearners,numberOfProducers=noOfProducers,targetQuality=targetQuality*1.1,tau=tau)
         allocationOptimal = optimalAllocation(Producers, targetQuality, ActualQuality, constR)
         totalRegrets = [[] for i in range(noOfLearners)]

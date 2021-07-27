@@ -1,5 +1,5 @@
 import math 
-from oracle import dpss
+from oracle import dpss, gss
 class Learner():
     def __init__(self,index,numberOfProducers,tau,targetQuality):
         self.index = index #Index Number of the learner
@@ -60,7 +60,7 @@ class Learner():
         self.unreportedNumberOfTimesArmPulled = [0 for i in range(self.numberOfProducers)]
 
     def getOptimalAllocation(self,producers,constR): # Getting optimal allocation based on current ucb estimates using dpss
-        allocation = dpss(producers,self.targetQuality,self.ucbEstimates,constR)
+        allocation = gss(producers,self.targetQuality,self.ucbEstimates,constR)
         return allocation
 
     def updateQualityEstimates(self): # Function to update quality estimates and ucb estimates
