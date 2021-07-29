@@ -1,5 +1,5 @@
 import math 
-from oracle import dpss
+from oracle import dpss, gss
 class Learner():
     def __init__(self,index,numberOfProducers,tau,targetQuality):
         self.index = index #Index Number of the learner
@@ -10,7 +10,7 @@ class Learner():
         self.numberOfTimesArmPulled = [0 for i in range(numberOfProducers)] #Count of number of times an arm is pulled
         self.unitsProcured = [0 for i in range(numberOfProducers)] #Count of units Procured from each of the producer
         self.observedQuality = [0 for i in range(numberOfProducers)] #Sum of realized rewards for each of the producer
-        self.ucbCoeff = [0.05 for i in range(numberOfProducers)] #ucb coeff initilazation for all producers
+        self.ucbCoeff = [1 for i in range(numberOfProducers)] #ucb coeff initilazation for all producers
         self.qualityEstimates = [0 for i in range(numberOfProducers)]   #Emperical current estimate of qualities
         self.ucbEstimates = [0 for i in range(numberOfProducers)]   #UCB estimate of qualities
         self.history = []   #Record of past pulls
@@ -19,8 +19,12 @@ class Learner():
         self.unreportedNumberOfTimesArmPulled = [0 for i in range(numberOfProducers)]
 
     def updateUCB(self, currentRound):  # Updating UCB estimates for each of the producer
-        # self.ucbCoeff = [(math.sqrt((3*math.log(currentRound))/(2*self.numberOfTimesArmPulled[i]))) for i in range(self.numberOfProducers)] 
-        self.ucbCoeff = self.ucbCoeff
+        for i in range(self.numberOfProducers):
+            # print(currentRound)
+            # print(self.unitsProcured[i])
+            self.ucbCoeff[i] = (math.sqrt((3*math.log(max(2,currentRound),5))/(2*max(1,self.unitsProcured[i]))))*100
+        # print(self.ucbCoeff)
+        # self.ucbCoeff = self.ucbCoeff
 
     def playAllocationOwn(self,allocation,currentRound,producers): # Observing realization of arm pulls and updating estimates
         qualityRealization = []
@@ -51,16 +55,17 @@ class Learner():
         self.updateQualityEstimates()
 
     def resetUnreported(self):
-        self.unreportedObservedQualities = [0 for i in range(numberOfProducers)]
-        self.unreportedUnitsProcured = [0 for i in range(numberOfProducers)]
-        self.unreportedNumberOfTimesArmPulled = [0 for i in range(numberOfProducers)]
+        self.unreportedObservedQualities = [0 for i in range(self.numberOfProducers)]
+        self.unreportedUnitsProcured = [0 for i in range(self.numberOfProducers)]
+        self.unreportedNumberOfTimesArmPulled = [0 for i in range(self.numberOfProducers)]
 
     def getOptimalAllocation(self,producers,constR): # Getting optimal allocation based on current ucb estimates using dpss
-        allocation = dpss(producers,self.targetQuality,self.ucbEstimates,constR)
+        allocation = gss(producers,self.targetQuality,self.ucbEstimates,constR)
         return allocation
 
     def updateQualityEstimates(self): # Function to update quality estimates and ucb estimates
-        self.qualityEstimates = [self.observedQuality[i]/self.unitsProcured[i] for i in range(self.numberOfProducers)]
-        self.ucbEstimates = [self.qualityEstimates[i] + self.ucbCoeff[i] for i in range(self.numberOfProducers)]
+        self.qualityEstimates = [self.observedQuality[i]/max(1,self.unitsProcured[i]) for i in range(self.numberOfProducers)]
+        self.ucbEstimates = [min(100,self.qualityEstimates[i] + self.ucbCoeff[i]) for i in range(self.numberOfProducers)]
+        # print(self.ucbEstimates)
 
 
