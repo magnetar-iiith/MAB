@@ -96,28 +96,28 @@ def main():
         # Red - No sync
         roundWiseRegretIndivisual, roundWiseQualityIndivisual = playRounds(noOfRounds=noOfRounds,Learners=Learners,tau=tau,noOfProducers=noOfProducers,Producers=Producers,constR=constR,ActualQuality=ActualQuality,allocationOptimal=allocationOptimal,targetQuality=targetQuality,noOfLearners=noOfLearners,Synchronisation=0,costs=costs,epsilon=epsilon,delta=delta,subsampling=False,gamma=gamma)
         # Green - Perfect
-        roundWiseRegretSynchronised, roundWiseQualitySynchronised = playRounds(noOfRounds=noOfRounds,Learners=perfectLearners,tau=tau,noOfProducers=noOfProducers,Producers=Producers,constR=constR,ActualQuality=ActualQuality,allocationOptimal=allocationOptimal,targetQuality=targetQuality,noOfLearners=noOfLearners,Synchronisation=1,costs=costs,epsilon=epsilon,delta=delta,subsampling=False,gamma=gamma)
+        # roundWiseRegretSynchronised, roundWiseQualitySynchronised = playRounds(noOfRounds=noOfRounds,Learners=perfectLearners,tau=tau,noOfProducers=noOfProducers,Producers=Producers,constR=constR,ActualQuality=ActualQuality,allocationOptimal=allocationOptimal,targetQuality=targetQuality,noOfLearners=noOfLearners,Synchronisation=1,costs=costs,epsilon=epsilon,delta=delta,subsampling=False,gamma=gamma)
         # Yellow - Laplacian
-        roundWiseRegretNoisy, roundWiseQualityNoisy = playRounds(noOfRounds=noOfRounds, Learners=noisyLearners, tau=tau, noOfProducers=noOfProducers, Producers=Producers,constR=constR, ActualQuality=ActualQuality, allocationOptimal=allocationOptimal, targetQuality=targetQuality, noOfLearners=noOfLearners, Synchronisation=2, costs=costs, epsilon=epsilon,delta=delta,subsampling=False,gamma=gamma)
+        # roundWiseRegretNoisy, roundWiseQualityNoisy = playRounds(noOfRounds=noOfRounds, Learners=noisyLearners, tau=tau, noOfProducers=noOfProducers, Producers=Producers,constR=constR, ActualQuality=ActualQuality, allocationOptimal=allocationOptimal, targetQuality=targetQuality, noOfLearners=noOfLearners, Synchronisation=2, costs=costs, epsilon=epsilon,delta=delta,subsampling=False,gamma=gamma)
         # Blue - Gaussian
-        roundWiseRegretGaussian, roundWiseQualityGaussian = playRounds(noOfRounds=noOfRounds, Learners=gaussianLearners, tau=tau, noOfProducers=noOfProducers,Producers=Producers,constR=constR, ActualQuality=ActualQuality, allocationOptimal=allocationOptimal, targetQuality=targetQuality, noOfLearners=noOfLearners,Synchronisation=3, costs=costs, epsilon=epsilon,delta=delta,subsampling=False,gamma=gamma)
+        # roundWiseRegretGaussian, roundWiseQualityGaussian = playRounds(noOfRounds=noOfRounds, Learners=gaussianLearners, tau=tau, noOfProducers=noOfProducers,Producers=Producers,constR=constR, ActualQuality=ActualQuality, allocationOptimal=allocationOptimal, targetQuality=targetQuality, noOfLearners=noOfLearners,Synchronisation=3, costs=costs, epsilon=epsilon,delta=delta,subsampling=False,gamma=gamma)
         
         indivisualTotalRegrets = [indivisualTotalRegrets[i] + roundWiseRegretIndivisual[i] for i in range(noOfRounds)]
-        perfectTotalRegrets = [perfectTotalRegrets[i] + roundWiseRegretSynchronised[i] for i in range(noOfRounds)]
-        laplacianTotalRegrets = [laplacianTotalRegrets[i] + roundWiseRegretNoisy[i] for i in range(noOfRounds)]
-        gaussianTotalRegrets = [gaussianTotalRegrets[i] + roundWiseRegretGaussian[i] for i in range(noOfRounds)]
+        # perfectTotalRegrets = [perfectTotalRegrets[i] + roundWiseRegretSynchronised[i] for i in range(noOfRounds)]
+        # laplacianTotalRegrets = [laplacianTotalRegrets[i] + roundWiseRegretNoisy[i] for i in range(noOfRounds)]
+        # gaussianTotalRegrets = [gaussianTotalRegrets[i] + roundWiseRegretGaussian[i] for i in range(noOfRounds)]
 
     t1,t2,t3,t4 = 0, 0, 0, 0
     y1,y2,y3,y4 = [], [], [], []
     for i in range(noOfRounds):
         t1 += indivisualTotalRegrets[i]
-        t2 += perfectTotalRegrets[i]
-        t3 += laplacianTotalRegrets[i]
-        t4 += gaussianTotalRegrets[i]
+        # t2 += perfectTotalRegrets[i]
+        # t3 += laplacianTotalRegrets[i]
+        # t4 += gaussianTotalRegrets[i]
         y1.append(t1/numberOfSimulations)
-        y2.append(t2/numberOfSimulations)
-        y3.append(t3/numberOfSimulations)
-        y4.append(t4/numberOfSimulations)
+        # y2.append(t2/numberOfSimulations)
+        # y3.append(t3/numberOfSimulations)
+        # y4.append(t4/numberOfSimulations)
     x = np.arange(0,noOfRounds)
     f = open("Plots/Plot1/output1.txt", "w")
     lines = []
