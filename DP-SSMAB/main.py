@@ -45,12 +45,14 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
             avgQuality = averageQualityForAllocation(ActualQuality,allocation)
             roundWiseRegret[i] += regret
             roundWiseQuality[i] += (avgQuality - targetQuality)/noOfLearners
+            # if i > learner.getThreshold():
             if Synchronisation == 1:
                 perfectSync(Producers,Learners,learner.index,i)
             elif Synchronisation == 2:
                 noisyLaplacianSync(Producers,Learners,learner.index,i,epsilon,subsampling,gamma)
             elif Synchronisation == 3:
                 noisyGaussianSync(Producers,Learners,learner.index,i,epsilon,delta,subsampling,gamma)
+                # learner.updateThreshold(noOfRounds)
             j += 1       
             diff = [(abs(learner.qualityEstimates[k] - ActualQuality[k])/ActualQuality[k]) for k in range(noOfProducers)]
             avgDiff = sum(diff)/len(diff)
@@ -117,10 +119,11 @@ def main():
         y3.append(t3/numberOfSimulations)
         y4.append(t4/numberOfSimulations)
     x = np.arange(0,noOfRounds)
-    f = open("output1.txt", "w")
+    f = open("Plots/Plot1/output1.txt", "w")
     lines = []
     for idx in range(noOfRounds):
-        line = str(x[idx]) + " " + str(y1[idx]) + " " + str(y2[idx]) + " " + str(y3[idx]) + " " + str(y4[idx]) + "\n"
+        # line = str(x[idx]) + " " + str(y1[idx]) + " " + str(y2[idx]) + " " + str(y3[idx]) + " " + str(y4[idx]) + "\n"
+        line = str(x[idx]) + " " + str(y1[idx]) + "\n"
         lines.append(line)
     f.writelines(lines)
     f.close()

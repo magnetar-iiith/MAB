@@ -17,6 +17,7 @@ class Learner():
         self.unreportedObservedQualities = [0 for i in range(numberOfProducers)]
         self.unreportedUnitsProcured = [0 for i in range(numberOfProducers)]
         self.unreportedNumberOfTimesArmPulled = [0 for i in range(numberOfProducers)]
+        self.threshold = 0
 
     def updateUCB(self, currentRound):  # Updating UCB estimates for each of the producer
         for i in range(self.numberOfProducers):
@@ -67,5 +68,11 @@ class Learner():
         self.qualityEstimates = [self.observedQuality[i]/max(1,self.unitsProcured[i]) for i in range(self.numberOfProducers)]
         self.ucbEstimates = [min(100,self.qualityEstimates[i] + self.ucbCoeff[i]) for i in range(self.numberOfProducers)]
         # print(self.ucbEstimates)
+
+    def updateThreshold(self,n):
+        self.threshold += math.ceil(n/math.log(n))
+
+    def getThreshold(self):
+        return self.threshold
 
 
