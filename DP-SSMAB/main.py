@@ -96,7 +96,7 @@ def main():
         averageQualities = [[] for m in range(noOfLearners)]
         # Main Loop
         # Red - No sync
-        roundWiseRegretIndivisual, roundWiseQualityIndivisual = playRounds(noOfRounds=noOfRounds,Learners=Learners,tau=tau,noOfProducers=noOfProducers,Producers=Producers,constR=constR,ActualQuality=ActualQuality,allocationOptimal=allocationOptimal,targetQuality=targetQuality,noOfLearners=noOfLearners,Synchronisation=2,costs=costs,epsilon=0.1,delta=delta,subsampling=False,gamma=gamma)
+        roundWiseRegretIndivisual, roundWiseQualityIndivisual = playRounds(noOfRounds=noOfRounds,Learners=Learners,tau=tau,noOfProducers=noOfProducers,Producers=Producers,constR=constR,ActualQuality=ActualQuality,allocationOptimal=allocationOptimal,targetQuality=targetQuality,noOfLearners=noOfLearners,Synchronisation=0,costs=costs,epsilon=0.1,delta=delta,subsampling=False,gamma=gamma)
         # Green - Perfect
         # roundWiseRegretSynchronised, roundWiseQualitySynchronised = playRounds(noOfRounds=noOfRounds,Learners=perfectLearners,tau=tau,noOfProducers=noOfProducers,Producers=Producers,constR=constR,ActualQuality=ActualQuality,allocationOptimal=allocationOptimal,targetQuality=targetQuality,noOfLearners=noOfLearners,Synchronisation=2,costs=costs,epsilon=epsilon,delta=delta,subsampling=False,gamma=gamma)
         # Yellow - Laplacian
@@ -121,7 +121,7 @@ def main():
         # y3.append(t3/numberOfSimulations)
         # y4.append(t4/numberOfSimulations)
     x = np.arange(0,noOfRounds)
-    f = open("/home/mll/plots/threshold/output22.txt", "w")
+    f = open("/home/mll/plots/threshold/output23.txt", "w")
     lines = []
     for idx in range(noOfRounds):
         # line = str(x[idx]) + " " + str(y1[idx]) + " " + str(y2[idx]) + " " + str(y3[idx]) + " " + str(y4[idx]) + "\n"
