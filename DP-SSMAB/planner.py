@@ -1,4 +1,4 @@
-from oracle import dpss
+from oracle import dpss, gss
 import numpy as np
 from scipy.stats import bernoulli
 
@@ -65,9 +65,9 @@ def bothNoisyLaplacianSync(producers, learners, learnerIndex, currentRound,epsil
                         observed.append(currentLearner.unreportedObservedQualities[prod.index])
                     else:
                         unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity()/epsilon))))
-                        # ratio  = unitsProcured[prod.index] / currentLearner.unreportedUnitsProcured[prod.index]
-                        observed.append(round(currentLearner.unreportedObservedQualities[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity()/(epsilon/10)))))
-                        # observed.append(round(currentLearner.unreportedObservedQualities[prod.index]*ratio))
+                        ratio  = unitsProcured[prod.index] / currentLearner.unreportedUnitsProcured[prod.index]
+                        # observed.append(round(currentLearner.unreportedObservedQualities[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity()/(epsilon/10)))))
+                        observed.append(round(currentLearner.unreportedObservedQualities[prod.index]*ratio))
                 else:
                     unitsProcured.append(currentLearner.unreportedUnitsProcured[prod.index])
                     observed.append(currentLearner.unreportedObservedQualities[prod.index])
@@ -132,6 +132,6 @@ def averageQualityForAllocation(quality, allocation):
     return totalQuality/max(1,totalQuantity)
 
 def optimalAllocation(producers, alpha, quality, contR):
-    return dpss(producers,alpha,quality,contR)
+    return gss(producers,alpha,quality,contR)
 
 
