@@ -22,8 +22,14 @@ def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearn
 
     f = open(producerFileName, 'r')
     for i in range(numberOfProducers):
-        index, cost, quality, capacity = f.readline().split(",")
-        producers.append(Producer(int(index),int(cost),int(capacity),int(quality)))
+        index = ""
+        cost = ""
+        quality = ""
+        capacity = []
+        for j in range(numberOfLearners):
+            index, cost, quality, temp = f.readline().split(",")
+            capacity.append(int(temp))
+        producers.append(Producer(int(index),int(cost),capacity,int(quality),numberOfLearners))
         Quality.append(int(quality))
         costs.append(int(cost))
     return producers, learners, perfectLearners, laplacianLearners, gaussianLearners,Quality, costs
@@ -42,7 +48,7 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
             else:
                 allocation = learner.getOptimalAllocation(Producers, constR)
             realization = learner.playAllocationOwn(allocation,i,Producers)
-            regret = max(0,calculateRegret(ActualQuality,allocationOptimal,allocation,costs))
+            regret = max(0,calculateRegret(ActualQuality,allocationOptimal[learner.index],allocation,costs))
             avgQuality = averageQualityForAllocation(ActualQuality,allocation)
             roundWiseRegret[i] += regret
             roundWiseQuality[i] += (avgQuality - targetQuality)/noOfLearners
@@ -91,7 +97,7 @@ def main():
     for simulationNumber in range(numberOfSimulations):
         print("Simulation Number " + str(simulationNumber))
         Producers, Learners, perfectLearners, noisyLearners, gaussianLearners ,ActualQuality, costs = initializeLearnersProducers(producerFileName=producerFileName,numberOfLearners=noOfLearners,numberOfProducers=noOfProducers,targetQuality=targetQuality*1.1,tau=tau)
-        allocationOptimal = optimalAllocation(Producers, targetQuality, ActualQuality, constR)
+        allocationOptimal = optimalAllocation(Producers, targetQuality, ActualQuality, constR, noOfLearners)
         totalRegrets = [[] for i in range(noOfLearners)]
         averageQualities = [[] for m in range(noOfLearners)]
         # Main Loop

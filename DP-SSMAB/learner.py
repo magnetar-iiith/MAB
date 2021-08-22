@@ -61,7 +61,7 @@ class Learner():
         self.unreportedNumberOfTimesArmPulled = [0 for i in range(self.numberOfProducers)]
 
     def getOptimalAllocation(self,producers,constR): # Getting optimal allocation based on current ucb estimates using dpss
-        allocation = gss(producers,self.targetQuality,self.ucbEstimates,constR)
+        allocation = gss(producers,self.targetQuality,self.ucbEstimates,constR,self.index)
         return allocation
 
     def updateQualityEstimates(self): # Function to update quality estimates and ucb estimates

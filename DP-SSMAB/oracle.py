@@ -19,8 +19,8 @@ def segregate(producers, n_prods, alpha, qualities, constR):
     return S1, S2, S3, S4
 
 
-def allocate(x, prod, quant):
-	prod.updateQunatityRemaining(prod.getRemainingCapacity() - math.floor(quant))
+def allocate(x, prod, quant,learnerID):
+	prod.updateQunatityRemaining(prod.getRemainingCapacity(learnerID) - math.floor(quant),learnerID)
 	x[prod.index] += math.floor(quant)
 	return x
 
@@ -75,15 +75,15 @@ def dpss(producers, alpha, qualityEstimate,constR):
 
     return x_star
 
-def gss(producers, alpha, qualityEstimate, constR):
+def gss(producers, alpha, qualityEstimate, constR, learnerID):
     n_prods = len(producers)
     S1, S2, S3, S4 = segregate(producers, n_prods, alpha, qualityEstimate, constR)
     x = [0 for i in range(n_prods)]
     d = 0
 
     for prod in S1:
-        x = allocate(x, prod,  prod.getCapacity())
-        d = d + prod.getCapacity()*(qualityEstimate[prod.index]-alpha)
+        x = allocate(x, prod,  prod.getCapacity(learnerID),learnerID)
+        d = d + prod.getCapacity(learnerID)*(qualityEstimate[prod.index]-alpha)
     
     S2.sort(key=lambda x: (constR*qualityEstimate[x.index] - x.getCost())/(alpha-qualityEstimate[x.index]))
     S3.sort(key=lambda x: ((constR*qualityEstimate[x.index] - x.getCost())/(alpha-qualityEstimate[x.index])), reverse=True)
@@ -93,10 +93,10 @@ def gss(producers, alpha, qualityEstimate, constR):
 
     while d > 0 and p < len(S3):
         prod = S3[p]
-        w = min(prod.getRemainingCapacity(), math.ceil(d/(alpha-qualityEstimate[prod.index])))
-        x = allocate(x, prod, w)
+        w = min(prod.getRemainingCapacity(learnerID), math.ceil(d/(alpha-qualityEstimate[prod.index])))
+        x = allocate(x, prod, w,learnerID)
         d -= w*(alpha - qualityEstimate[prod.index])
-        if prod.getRemainingCapacity() < 1:
+        if prod.getRemainingCapacity(learnerID) < 1:
             p += 1
 
     while p < len(S3) and q < len(S2):
@@ -106,19 +106,19 @@ def gss(producers, alpha, qualityEstimate, constR):
             break
 
         ratio = abs((alpha-qualityEstimate[prod2.index]) / (alpha-qualityEstimate[prod3.index]))
-        w2 = prod2.getRemainingCapacity()
-        w3 = prod2.getRemainingCapacity()*ratio
-        if(w3 > prod3.getRemainingCapacity()):
-            w3 = prod3.getRemainingCapacity()
-            w2 = prod3.getRemainingCapacity()/ratio
-        x = allocate(x, prod2, w2)
-        x = allocate(x, prod3, w3)
-        if prod2.getRemainingCapacity() == 0:
+        w2 = prod2.getRemainingCapacity(learnerID)
+        w3 = prod2.getRemainingCapacity(learnerID)*ratio
+        if(w3 > prod3.getRemainingCapacity(learnerID)):
+            w3 = prod3.getRemainingCapacity(learnerID)
+            w2 = prod3.getRemainingCapacity(learnerID)/ratio
+        x = allocate(x, prod2, w2,learnerID)
+        x = allocate(x, prod3, w3,learnerID)
+        if prod2.getRemainingCapacity(learnerID) == 0:
             q += 1
-        if prod3.getRemainingCapacity() == 0:
+        if prod3.getRemainingCapacity(learnerID) == 0:
             p += 1
 
     for prod in producers:
-        prod.resetRemainingCapacity()
+        prod.resetRemainingCapacity(learnerID)
     return x
 

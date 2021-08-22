@@ -30,10 +30,12 @@ def noisyLaplacianSync(producers, learners, learnerIndex, currentRound,epsilon,s
             for prod in producers:
                 if currentLearner.unreportedUnitsProcured[prod.index] != 0:
                     if subsampling == True and bernoulli.rvs(gamma,size=1)[0] == 0:
-                        unitsProcured.append(currentLearner.unreportedUnitsProcured[prod.index])
-                        observed.append(currentLearner.unreportedObservedQualities[prod.index])
+                        unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity(currentLearner.index)/epsilon))))
+                        ratio  = unitsProcured[prod.index] / currentLearner.unreportedUnitsProcured[prod.index]
+                        # observed.append(round(currentLearner.unreportedObservedQualities[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity()/(epsilon/10)))))
+                        observed.append(round(currentLearner.unreportedObservedQualities[prod.index]*ratio))
                     else:
-                        unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity()/epsilon))))
+                        unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity(currentLearner.index)/epsilon))))
                         ratio  = unitsProcured[prod.index] / currentLearner.unreportedUnitsProcured[prod.index]
                         # observed.append(round(currentLearner.unreportedObservedQualities[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity()/(epsilon/10)))))
                         observed.append(round(currentLearner.unreportedObservedQualities[prod.index]*ratio))
@@ -64,7 +66,7 @@ def bothNoisyLaplacianSync(producers, learners, learnerIndex, currentRound,epsil
                         unitsProcured.append(currentLearner.unreportedUnitsProcured[prod.index])
                         observed.append(currentLearner.unreportedObservedQualities[prod.index])
                     else:
-                        unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity()/epsilon))))
+                        unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity(currentLearner.index)/epsilon))))
                         ratio  = unitsProcured[prod.index] / currentLearner.unreportedUnitsProcured[prod.index]
                         # observed.append(round(currentLearner.unreportedObservedQualities[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity()/(epsilon/10)))))
                         observed.append(round(currentLearner.unreportedObservedQualities[prod.index]*ratio))
@@ -93,11 +95,13 @@ def noisyGaussianSync(producers, learners, learnerIndex, currentRound, epsilon, 
             for prod in producers:
                 if currentLearner.unreportedUnitsProcured[prod.index] != 0:
                     if subsampling == True and bernoulli.rvs(gamma,size=1)[0] == 0:
-                        unitsProcured.append(currentLearner.unreportedUnitsProcured[prod.index])
-                        observed.append(currentLearner.unreportedObservedQualities[prod.index])
+                        sigma = np.sqrt(2 * np.log(1.25 / delta)) * prod.getCapacity(currentLearner.index) / epsilon
+                        unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + np.random.normal(loc=0, scale=sigma^2)))
+                        ratio = unitsProcured[prod.index] / currentLearner.unreportedUnitsProcured[prod.index]
+                        observed.append(round(currentLearner.unreportedObservedQualities[prod.index]*ratio))
                     else:
-                        sigma = np.sqrt(2 * np.log(1.25 / delta)) * 1 / epsilon
-                        unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + np.random.normal(loc=0, scale=sigma)))
+                        sigma = np.sqrt(2 * np.log(1.25 / delta)) * prod.getCapacity(currentLearner.index) / epsilon
+                        unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + np.random.normal(loc=0, scale=sigma^2)))
                         ratio = unitsProcured[prod.index] / currentLearner.unreportedUnitsProcured[prod.index]
                         observed.append(round(currentLearner.unreportedObservedQualities[prod.index]*ratio))
                 else:
@@ -131,7 +135,11 @@ def averageQualityForAllocation(quality, allocation):
         totalQuality += allocation[i]*quality[i]
     return totalQuality/max(1,totalQuantity)
 
-def optimalAllocation(producers, alpha, quality, contR):
-    return gss(producers,alpha,quality,contR)
+def optimalAllocation(producers, alpha, quality, contR, noOfLearners):
+    optimalAllocations = []
+    for i in range(noOfLearners):
+        temp = gss(producers,alpha,quality,contR, i)
+        optimalAllocations.append(temp)
+    return optimalAllocations
 
 
