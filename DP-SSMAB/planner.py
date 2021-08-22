@@ -1,6 +1,7 @@
 from oracle import dpss, gss
 import numpy as np
 from scipy.stats import bernoulli
+from noiseGenerator import *
 
 def perfectSync(producers,learners,learnerIndex,currentRound):
     currentLearner = None
@@ -30,12 +31,11 @@ def noisyLaplacianSync(producers, learners, learnerIndex, currentRound,epsilon,s
             for prod in producers:
                 if currentLearner.unreportedUnitsProcured[prod.index] != 0:
                     if subsampling == True and bernoulli.rvs(gamma,size=1)[0] == 0:
-                        unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity(currentLearner.index)/epsilon))))
-                        ratio  = unitsProcured[prod.index] / currentLearner.unreportedUnitsProcured[prod.index]
-                        # observed.append(round(currentLearner.unreportedObservedQualities[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity()/(epsilon/10)))))
-                        observed.append(round(currentLearner.unreportedObservedQualities[prod.index]*ratio))
+                        unitsProcured.append(currentLearner.unreportedUnitsProcured[prod.index])
+                        observed.append(currentLearner.unreportedObservedQualities[prod.index])
                     else:
-                        unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity(currentLearner.index)/epsilon))))
+                        # unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity(currentLearner.index)/epsilon))))
+                        unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + laplaceSampling(t = prod.getCapacity(currentLearner.index),s = epsilon)))
                         ratio  = unitsProcured[prod.index] / currentLearner.unreportedUnitsProcured[prod.index]
                         # observed.append(round(currentLearner.unreportedObservedQualities[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity()/(epsilon/10)))))
                         observed.append(round(currentLearner.unreportedObservedQualities[prod.index]*ratio))
@@ -95,13 +95,11 @@ def noisyGaussianSync(producers, learners, learnerIndex, currentRound, epsilon, 
             for prod in producers:
                 if currentLearner.unreportedUnitsProcured[prod.index] != 0:
                     if subsampling == True and bernoulli.rvs(gamma,size=1)[0] == 0:
-                        sigma = np.sqrt(2 * np.log(1.25 / delta)) * prod.getCapacity(currentLearner.index) / epsilon
-                        unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + np.random.normal(loc=0, scale=sigma^2)))
-                        ratio = unitsProcured[prod.index] / currentLearner.unreportedUnitsProcured[prod.index]
-                        observed.append(round(currentLearner.unreportedObservedQualities[prod.index]*ratio))
+                        unitsProcured.append(currentLearner.unreportedUnitsProcured[prod.index])
+                        observed.append(currentLearner.unreportedObservedQualities[prod.index])
                     else:
                         sigma = np.sqrt(2 * np.log(1.25 / delta)) * prod.getCapacity(currentLearner.index) / epsilon
-                        unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + np.random.normal(loc=0, scale=sigma^2)))
+                        unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + gaussianSampling(sigma)))
                         ratio = unitsProcured[prod.index] / currentLearner.unreportedUnitsProcured[prod.index]
                         observed.append(round(currentLearner.unreportedObservedQualities[prod.index]*ratio))
                 else:
