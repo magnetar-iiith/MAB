@@ -5,8 +5,8 @@ from planner import *
 from generator import generatProducers
 import matplotlib.pyplot as plt
 import numpy as np
-sync = 3
-outname = "/home/mll/plots/threshold/out1.txt"
+sync = 0
+outname = "/home/mll/plots/threshold/out0.txt"
 def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearners,targetQuality,tau): #Initializing producers and learners
     learners = []
     perfectLearners = []
