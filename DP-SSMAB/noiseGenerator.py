@@ -25,7 +25,7 @@ def bernoulliSampling(gamma):
 
 def laplaceSampling(s,t):
     while True:
-        U = np.random.randint(0,t-1)
+        U = np.random.randint(0,min(0,t-1))
         D = bernoulliSampling(math.exp(-U/t))
         if D == 0:
             continue
