@@ -35,7 +35,7 @@ def noisyLaplacianSync(producers, learners, learnerIndex, currentRound,epsilon,s
                         observed.append(currentLearner.unreportedObservedQualities[prod.index])
                     else:
                         # unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity(currentLearner.index)/epsilon))))
-                        unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + laplaceSampling(t = prod.getCapacity(currentLearner.index),s = epsilon)))
+                        unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + laplaceSampling(epsilon,prod.getCapacity(currentLearner.index))))
                         ratio  = unitsProcured[prod.index] / currentLearner.unreportedUnitsProcured[prod.index]
                         # observed.append(round(currentLearner.unreportedObservedQualities[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity()/(epsilon/10)))))
                         observed.append(round(currentLearner.unreportedObservedQualities[prod.index]*ratio))

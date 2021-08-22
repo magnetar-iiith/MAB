@@ -5,7 +5,7 @@ from planner import *
 from generator import generatProducers
 import matplotlib.pyplot as plt
 import numpy as np
-sync = 0
+sync = 3
 outname = "/home/mll/plots/threshold/out1.txt"
 def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearners,targetQuality,tau): #Initializing producers and learners
     learners = []
@@ -53,14 +53,14 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
             avgQuality = averageQualityForAllocation(ActualQuality,allocation)
             roundWiseRegret[i] += regret
             roundWiseQuality[i] += (avgQuality - targetQuality)/noOfLearners
-            if i > learner.getThreshold():
-                if Synchronisation == 1:
-                    perfectSync(Producers,Learners,learner.index,i)
-                elif Synchronisation == 2:
-                    noisyLaplacianSync(Producers,Learners,learner.index,i,epsilon,subsampling,gamma)
-                elif Synchronisation == 3:
-                    noisyGaussianSync(Producers,Learners,learner.index,i,epsilon,delta,subsampling,gamma)
-                learner.updateThreshold(noOfRounds)
+            # if i > learner.getThreshold():
+            if Synchronisation == 1:
+                perfectSync(Producers,Learners,learner.index,i)
+            elif Synchronisation == 2:
+                noisyLaplacianSync(Producers,Learners,learner.index,i,epsilon,subsampling,gamma)
+            elif Synchronisation == 3:
+                noisyGaussianSync(Producers,Learners,learner.index,i,epsilon,delta,subsampling,gamma)
+            #    learner.updateThreshold(noOfRounds)
             j += 1       
             diff = [(abs(learner.qualityEstimates[k] - ActualQuality[k])/ActualQuality[k]) for k in range(noOfProducers)]
             avgDiff = sum(diff)/len(diff)

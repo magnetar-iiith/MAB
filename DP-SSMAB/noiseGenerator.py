@@ -42,13 +42,13 @@ def laplaceSampling(s,t):
         B = P.rvs(size=1)[0]
         if B == 1 and Y == 0:
             continue
-        return (1-2*B).Y
+        return (1-2*B)*Y
 
 def gaussianSampling(sigma):
     t = math.floor(sigma) + 1
     while True:
-        Y = laplaceSampling(t)
-        C = bernoulliSampling(math.exp( - ( ( abs(Y) - (sigma^2) / t) ^ 2)/2*(sigma^2)))
+        Y = laplaceSampling(t,1)
+        C = bernoulliSampling(math.exp( (-1*pow( (abs(Y) - pow(sigma,2)/t) , 2 ) )/( 2*pow(sigma,2) ) ))
         if C == 0:
             continue
         return Y

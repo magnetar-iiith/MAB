@@ -6,8 +6,11 @@ class Producer():
         # self.__capacity = capacity #Production capacity of the producer
         self.__cost = cost #Cost inccured when selecting the producer
         self.__quality = quality #Mean quality in [0,1], probability with which Q_ij = 1
-        self.__capacity = capacity
-        self.__remainingCapacity = capacity #Remaining capacity for any particular round
+        self.__capacity = []
+        self.__remainingCapacity = [] #Remaining capacity for any particular round
+        for c in capacity:
+            self.__capacity.append(c)
+            self.__remainingCapacity.append(c)
 
     def returnQualities(self,size): #Returns reward realization of arm pulls
         X = bernoulli(self.__quality/100)
