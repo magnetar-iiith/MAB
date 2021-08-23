@@ -31,7 +31,8 @@ class Learner():
         qualityRealization = []
         for i in range(self.numberOfProducers):
             realization = producers[i].returnQualities(allocation[i])
-            qualityRealization.append(sum(realization))
+            sum_r = sum(realization)
+            qualityRealization.append(sum_r)
             # 
             self.unitsProcured[i] += allocation[i]
             self.unreportedUnitsProcured[i] += allocation[i]
@@ -39,10 +40,10 @@ class Learner():
             self.numberOfTimesArmPulled[i] += 1
             self.unreportedNumberOfTimesArmPulled[i] += 1
             # 
-            self.observedQuality[i] += sum(realization)
-            self.unreportedObservedQualities[i] += sum(realization)
+            self.observedQuality[i] += sum_r
+            self.unreportedObservedQualities[i] += sum_r
 
-        self.history.append([allocation[i],qualityRealization[i]] for i in range(self.numberOfProducers))
+        # self.history.append([allocation[i],qualityRealization[i]] for i in range(self.numberOfProducers))
         self.updateUCB(currentRound)
         self.updateQualityEstimates()
         return qualityRealization

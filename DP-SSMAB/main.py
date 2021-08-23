@@ -40,7 +40,7 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
     roundWiseRegret = [0 for i in range(noOfRounds)]
     roundWiseQuality = [0 for i in range(noOfRounds)]
     for i in range(noOfRounds):
-        # print("Round " + str(i))
+        print("Round " + str(i))
         j = 0
         deviation = 0
         for learner in Learners:
