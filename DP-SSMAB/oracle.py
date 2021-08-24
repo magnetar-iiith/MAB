@@ -6,8 +6,10 @@ def argmax(iterable):
 
 def segregate(producers, n_prods, alpha, qualities, constR):
     S1, S2, S3, S4 = [], [], [], []
+    # print(qualities)
     for i in range(n_prods):
         prod = producers[i]
+        # print(qualities[prod.index])
         if(qualities[prod.index] >= alpha and getReward(constR,qualities,prod) >= 0):
             S1.append(prod)
         elif(qualities[prod.index] > alpha and getReward(constR, qualities, prod) < 0):
@@ -80,7 +82,7 @@ def gss(producers, alpha, qualityEstimate, constR, learnerID):
     S1, S2, S3, S4 = segregate(producers, n_prods, alpha, qualityEstimate, constR)
     x = [0 for i in range(n_prods)]
     d = 0
-
+    # print(S1)
     for prod in S1:
         x = allocate(x, prod,  prod.getCapacity(learnerID),learnerID)
         d = d + prod.getCapacity(learnerID)*(qualityEstimate[prod.index]-alpha)

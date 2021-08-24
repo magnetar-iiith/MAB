@@ -13,7 +13,8 @@ class Producer():
             self.__remainingCapacity.append(c)
 
     def returnQualities(self,size): #Returns reward realization of arm pulls
-        return np.random.binomial(size,self.__quality/100,10)
+        t = np.random.binomial(size, self.__quality/100, 1)[0]
+        return t
 
     def getCapacity(self,learnerID): #get function for max capacity
         return self.__capacity[learnerID]

@@ -31,8 +31,7 @@ class Learner():
         qualityRealization = []
         for i in range(self.numberOfProducers):
             realization = producers[i].returnQualities(allocation[i])
-            sum_r = sum(realization)
-            qualityRealization.append(sum_r)
+            qualityRealization.append(realization)
             # 
             self.unitsProcured[i] += allocation[i]
             self.unreportedUnitsProcured[i] += allocation[i]
@@ -40,9 +39,8 @@ class Learner():
             self.numberOfTimesArmPulled[i] += 1
             self.unreportedNumberOfTimesArmPulled[i] += 1
             # 
-            self.observedQuality[i] += sum_r
-            self.unreportedObservedQualities[i] += sum_r
-
+            self.observedQuality[i] += realization
+            self.unreportedObservedQualities[i] += realization
         # self.history.append([allocation[i],qualityRealization[i]] for i in range(self.numberOfProducers))
         self.updateUCB(currentRound)
         self.updateQualityEstimates()
@@ -66,7 +64,7 @@ class Learner():
         return allocation
 
     def updateQualityEstimates(self): # Function to update quality estimates and ucb estimates
-        self.qualityEstimates = [self.observedQuality[i]/max(1,self.unitsProcured[i]) for i in range(self.numberOfProducers)]
+        self.qualityEstimates = [100*self.observedQuality[i]/max(1,self.unitsProcured[i]) for i in range(self.numberOfProducers)]
         self.ucbEstimates = [min(100,self.qualityEstimates[i] + self.ucbCoeff[i]) for i in range(self.numberOfProducers)]
         # print(self.ucbEstimates)
 
