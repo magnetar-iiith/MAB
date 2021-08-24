@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 sync = 0
 outname = "/home/mll/plots/threshold/out0.txt"
+ep = 0.1
 def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearners,targetQuality,tau): #Initializing producers and learners
     learners = []
     perfectLearners = []
@@ -104,7 +105,7 @@ def main():
         averageQualities = [[] for m in range(noOfLearners)]
         # Main Loop
         # Red - No sync
-        roundWiseRegretIndivisual, roundWiseQualityIndivisual = playRounds(noOfRounds=noOfRounds,Learners=Learners,tau=tau,noOfProducers=noOfProducers,Producers=Producers,constR=constR,ActualQuality=ActualQuality,allocationOptimal=allocationOptimal,targetQuality=targetQuality,noOfLearners=noOfLearners,Synchronisation=sync,costs=costs,epsilon=0.1,delta=delta,subsampling=False,gamma=gamma)
+        roundWiseRegretIndivisual, roundWiseQualityIndivisual = playRounds(noOfRounds=noOfRounds,Learners=Learners,tau=tau,noOfProducers=noOfProducers,Producers=Producers,constR=constR,ActualQuality=ActualQuality,allocationOptimal=allocationOptimal,targetQuality=targetQuality,noOfLearners=noOfLearners,Synchronisation=sync,costs=costs,epsilon=ep,delta=delta,subsampling=False,gamma=gamma)
         # Green - Perfect
         # roundWiseRegretSynchronised, roundWiseQualitySynchronised = playRounds(noOfRounds=noOfRounds,Learners=perfectLearners,tau=tau,noOfProducers=noOfProducers,Producers=Producers,constR=constR,ActualQuality=ActualQuality,allocationOptimal=allocationOptimal,targetQuality=targetQuality,noOfLearners=noOfLearners,Synchronisation=2,costs=costs,epsilon=epsilon,delta=delta,subsampling=False,gamma=gamma)
         # Yellow - Laplacian
