@@ -49,7 +49,7 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
                 allocation = [k.getCapacity(learner.index) for k in Producers]
             else:
                 allocation = learner.getOptimalAllocation(Producers, constR)
-                print(allocation)
+                # print(allocation)
             realization = learner.playAllocationOwn(allocation,i,Producers)
             regret = max(0,calculateRegret(ActualQuality,allocationOptimal[learner.index],allocation,costs))
             avgQuality = averageQualityForAllocation(ActualQuality,allocation)

@@ -2,6 +2,7 @@ from oracle import dpss, gss
 import numpy as np
 from scipy.stats import bernoulli
 from noiseGenerator import *
+import math
 
 def perfectSync(producers,learners,learnerIndex,currentRound):
     currentLearner = None
@@ -34,7 +35,7 @@ def noisyLaplacianSync(producers, learners, learnerIndex, currentRound,epsilon,s
                         unitsProcured.append(currentLearner.unreportedUnitsProcured[prod.index])
                         observed.append(currentLearner.unreportedObservedQualities[prod.index])
                     else:
-                        unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity(currentLearner.index)/epsilon))))
+                        unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + np.random.laplace(loc=0, scale=(1/epsilon))))
                         # unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + laplaceSampling(epsilon,prod.getCapacity(currentLearner.index))))
                         ratio  = unitsProcured[prod.index] / currentLearner.unreportedUnitsProcured[prod.index]
                         # observed.append(round(currentLearner.unreportedObservedQualities[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity()/(epsilon/10)))))
@@ -67,7 +68,7 @@ def noisyGaussianSync(producers, learners, learnerIndex, currentRound, epsilon, 
                         unitsProcured.append(currentLearner.unreportedUnitsProcured[prod.index])
                         observed.append(currentLearner.unreportedObservedQualities[prod.index])
                     else:
-                        sigma = np.sqrt(2 * np.log(1.25 / delta)) * prod.getCapacity(currentLearner.index) / epsilon
+                        sigma = np.sqrt(2 * np.log(1.25 / delta))/ epsilon
                         unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + np.random.normal(sigma)))
                         # unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + gaussianSampling(sigma)))
                         ratio = unitsProcured[prod.index] / currentLearner.unreportedUnitsProcured[prod.index]
