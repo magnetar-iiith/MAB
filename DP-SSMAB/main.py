@@ -55,7 +55,7 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
             regret = max(0,calculateRegret(ActualQuality,allocationOptimal[learner.index],allocation,costs))
             avgQuality = averageQualityForAllocation(ActualQuality,allocation)
             if avgQuality <= targetQuality:
-                regret = estimatedRewardForAllocation(ActualQuality,optimalAllocation,costs)
+                regret = estimatedRewardForAllocation(ActualQuality,allocationOptimal[learner.index],costs)
             roundWiseRegret[i] += regret
             roundWiseQuality[i] += (avgQuality - targetQuality)/noOfLearners
             if i > learner.getThreshold() or noThreshold == True:
