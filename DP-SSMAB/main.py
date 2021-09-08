@@ -8,6 +8,7 @@ import numpy as np
 sync = 0
 outname = "/home/mll/plots/threshold/out0.txt"
 ep = 0.1
+noThreshold = True
 def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearners,targetQuality,tau): #Initializing producers and learners
     learners = []
     perfectLearners = []
@@ -53,16 +54,18 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
             realization = learner.playAllocationOwn(allocation,i,Producers)
             regret = max(0,calculateRegret(ActualQuality,allocationOptimal[learner.index],allocation,costs))
             avgQuality = averageQualityForAllocation(ActualQuality,allocation)
+            if avgQuality <= targetQuality:
+                regret = estimatedRewardForAllocation(ActualQuality,optimalAllocation,costs)
             roundWiseRegret[i] += regret
             roundWiseQuality[i] += (avgQuality - targetQuality)/noOfLearners
-            # if i > learner.getThreshold():
-            if Synchronisation == 1:
-                perfectSync(Producers,Learners,learner.index,i)
-            elif Synchronisation == 2:
-                noisyLaplacianSync(Producers,Learners,learner.index,i,epsilon,subsampling,gamma)
-            elif Synchronisation == 3:
-                noisyGaussianSync(Producers,Learners,learner.index,i,epsilon,delta,subsampling,gamma)
-            #    learner.updateThreshold(noOfRounds)
+            if i > learner.getThreshold() or noThreshold == True:
+                if Synchronisation == 1:
+                    perfectSync(Producers,Learners,learner.index,i)
+                elif Synchronisation == 2:
+                    noisyLaplacianSync(Producers,Learners,learner.index,i,epsilon,subsampling,gamma)
+                elif Synchronisation == 3:
+                    noisyGaussianSync(Producers,Learners,learner.index,i,epsilon,delta,subsampling,gamma)
+                learner.updateThreshold(noOfRounds)
             j += 1       
             diff = [(abs(learner.qualityEstimates[k] - ActualQuality[k])/ActualQuality[k]) for k in range(noOfProducers)]
             avgDiff = sum(diff)/len(diff)
