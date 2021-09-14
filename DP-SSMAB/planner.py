@@ -37,7 +37,7 @@ def noisyLaplacianSync(producers, learners, learnerIndex, currentRound,epsilon,s
                     else:
                         noise = np.random.laplace(loc=0, scale=(prod.getCapacity(learnerIndex)/(epsilon)))
                         noise = int(noise) + np.random.binomial(size=1,n=1,p=(noise%1))[0]
-                        unitsProcured.append(currentLearner.unreportedUnitsProcured[prod.index] + noise)
+                        unitsProcured.append(max(0,currentLearner.unreportedUnitsProcured[prod.index] + noise))
                         # unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + laplaceSampling(epsilon,prod.getCapacity(currentLearner.index))))
                         ratio  = unitsProcured[prod.index] / currentLearner.unreportedUnitsProcured[prod.index]
                         # observed.append(round(currentLearner.unreportedObservedQualities[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity()/(epsilon/10)))))
@@ -73,7 +73,7 @@ def noisyGaussianSync(producers, learners, learnerIndex, currentRound, epsilon, 
                         sigma = (np.sqrt(2 * np.log(1.25 / delta)) * prod.getCapacity(learnerIndex))/ (epsilon)
                         noise = np.random.normal(scale=sigma)
                         noise = int(noise) + np.random.binomial(size=1, n=1, p=(noise % 1))[0]
-                        unitsProcured.append(currentLearner.unreportedUnitsProcured[prod.index] + noise)
+                        unitsProcured.append(max(0,currentLearner.unreportedUnitsProcured[prod.index] + noise))
                         # unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + gaussianSampling(sigma)))
                         ratio = unitsProcured[prod.index] / currentLearner.unreportedUnitsProcured[prod.index]
                         observed.append(round(currentLearner.unreportedObservedQualities[prod.index]*ratio))

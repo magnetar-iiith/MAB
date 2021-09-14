@@ -7,22 +7,15 @@ import matplotlib.pyplot as plt
 import numpy as np
 sync = 0
 outname = "/home/mll/plots/threshold/out0.txt"
-ep = 0.1
+ep = 0.25
 noThreshold = True
 def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearners,targetQuality,tau): #Initializing producers and learners
     learners = []
-    perfectLearners = []
-    laplacianLearners = []
-    gaussianLearners = []
     producers = []
     Quality = []
     costs = []
     for i in range( numberOfLearners ):
         learners.append(Learner(i,numberOfProducers,tau,targetQuality))
-        perfectLearners.append(Learner(i, numberOfProducers, tau, targetQuality))
-        laplacianLearners.append(Learner(i, numberOfProducers, tau, targetQuality))
-        gaussianLearners.append(Learner(i, numberOfProducers, tau, targetQuality))
-
     f = open(producerFileName, 'r')
     for i in range(numberOfProducers):
         index = ""
@@ -35,7 +28,7 @@ def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearn
         producers.append(Producer(int(index),int(cost),capacity,int(quality),numberOfLearners))
         Quality.append(int(quality))
         costs.append(int(cost))
-    return producers, learners, perfectLearners, laplacianLearners, gaussianLearners,Quality, costs
+    return producers, learners, Quality, costs
 
 
 def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, ActualQuality, allocationOptimal,targetQuality,noOfLearners,Synchronisation,costs,epsilon,delta,subsampling,gamma):
@@ -89,7 +82,7 @@ def main():
         print("parameters.txt doesn't contain parameters in right format. Format - <noOfRounds>,<noOfProducers>,<noOfLearners>,<targetQuality>,<tau>")
         return
     epsilon = 0.5
-    delta = 10e-5
+    delta = 10e-2
     gamma = 0.5
     tau = 3 * math.log(noOfLearners*noOfRounds) / (2 * 0.1 * noOfLearners)
     numberOfSimulations = 10
@@ -102,51 +95,27 @@ def main():
     
     for simulationNumber in range(numberOfSimulations):
         print("Simulation Number " + str(simulationNumber))
-        Producers, Learners, perfectLearners, noisyLearners, gaussianLearners ,ActualQuality, costs = initializeLearnersProducers(producerFileName=producerFileName,numberOfLearners=noOfLearners,numberOfProducers=noOfProducers,targetQuality=targetQuality,tau=tau)
+        Producers, Learners ,ActualQuality, costs = initializeLearnersProducers(producerFileName=producerFileName,numberOfLearners=noOfLearners,numberOfProducers=noOfProducers,targetQuality=targetQuality,tau=tau)
         allocationOptimal = optimalAllocation(Producers, targetQuality, ActualQuality, constR, noOfLearners)
         totalRegrets = [[] for i in range(noOfLearners)]
         averageQualities = [[] for m in range(noOfLearners)]
         # Main Loop
-        # Red - No sync
         roundWiseRegretIndivisual, roundWiseQualityIndivisual = playRounds(noOfRounds=noOfRounds,Learners=Learners,tau=tau,noOfProducers=noOfProducers,Producers=Producers,constR=constR,ActualQuality=ActualQuality,allocationOptimal=allocationOptimal,targetQuality=targetQuality,noOfLearners=noOfLearners,Synchronisation=sync,costs=costs,epsilon=ep,delta=delta,subsampling=False,gamma=gamma)
-        # Green - Perfect
-        # roundWiseRegretSynchronised, roundWiseQualitySynchronised = playRounds(noOfRounds=noOfRounds,Learners=perfectLearners,tau=tau,noOfProducers=noOfProducers,Producers=Producers,constR=constR,ActualQuality=ActualQuality,allocationOptimal=allocationOptimal,targetQuality=targetQuality,noOfLearners=noOfLearners,Synchronisation=2,costs=costs,epsilon=epsilon,delta=delta,subsampling=False,gamma=gamma)
-        # Yellow - Laplacian
-        # roundWiseRegretNoisy, roundWiseQualityNoisy = playRounds(noOfRounds=noOfRounds, Learners=noisyLearners, tau=tau, noOfProducers=noOfProducers, Producers=Producers,constR=constR, ActualQuality=ActualQuality, allocationOptimal=allocationOptimal, targetQuality=targetQuality, noOfLearners=noOfLearners, Synchronisation=2, costs=costs, epsilon=epsilon,delta=delta,subsampling=False,gamma=gamma)
-        # Blue - Gaussian
-        # roundWiseRegretGaussian, roundWiseQualityGaussian = playRounds(noOfRounds=noOfRounds, Learners=gaussianLearners, tau=tau, noOfProducers=noOfProducers,Producers=Producers,constR=constR, ActualQuality=ActualQuality, allocationOptimal=allocationOptimal, targetQuality=targetQuality, noOfLearners=noOfLearners,Synchronisation=3, costs=costs, epsilon=epsilon,delta=delta,subsampling=False,gamma=gamma)
-        
         indivisualTotalRegrets = [indivisualTotalRegrets[i] + roundWiseRegretIndivisual[i] for i in range(noOfRounds)]
-        # perfectTotalRegrets = [perfectTotalRegrets[i] + roundWiseRegretSynchronised[i] for i in range(noOfRounds)]
-        # laplacianTotalRegrets = [laplacianTotalRegrets[i] + roundWiseRegretNoisy[i] for i in range(noOfRounds)]
-        # gaussianTotalRegrets = [gaussianTotalRegrets[i] + roundWiseRegretGaussian[i] for i in range(noOfRounds)]
 
     t1,t2,t3,t4 = 0, 0, 0, 0
     y1,y2,y3,y4 = [], [], [], []
     for i in range(noOfRounds):
         t1 += indivisualTotalRegrets[i]
-        # t2 += perfectTotalRegrets[i]
-        # t3 += laplacianTotalRegrets[i]
-        # t4 += gaussianTotalRegrets[i]
         y1.append(t1/numberOfSimulations)
-        # y2.append(t2/numberOfSimulations)
-        # y3.append(t3/numberOfSimulations)
-        # y4.append(t4/numberOfSimulations)
     x = np.arange(0,noOfRounds)
     f = open(outname, "w")
     lines = []
     for idx in range(noOfRounds):
-        # line = str(x[idx]) + " " + str(y1[idx]) + " " + str(y2[idx]) + " " + str(y3[idx]) + " " + str(y4[idx]) + "\n"
         line = str(x[idx]) + " " + str(y1[idx]) + "\n"
         lines.append(line)
     f.writelines(lines)
     f.close()
-    # plt.plot(x,y1,color="red",label="Unsync")
-    # plt.plot(x,y2,color="Green",label="Perfect Sync")
-    # plt.plot(x,y3,color="Yellow",label="Only quant noisy")
-    # plt.plot(x,y4,color="Blue",label="Both quant and qual noisy")
-    # plt.legend()
-    # plt.show()
 
 if __name__ == "__main__":
     main()
