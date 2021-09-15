@@ -15,7 +15,7 @@ def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearn
     Quality = []
     costs = []
     for i in range( numberOfLearners ):
-        learners.append(Learner(i,numberOfProducers,tau,targetQuality))
+        learners.append(Learner(i,numberOfProducers,tau,targetQuality,numberOfLearners))
     f = open(producerFileName, 'r')
     for i in range(numberOfProducers):
         index = ""
