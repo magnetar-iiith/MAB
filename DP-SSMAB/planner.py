@@ -33,15 +33,16 @@ def noisyLaplacianSync(producers, learners, learnerIndex, currentRound,epsilon,s
             for prod in producers:
                 if currentLearner.unitsProcured[prod.index] != 0:
                     if subsampling == True and bernoulli.rvs(gamma,size=1)[0] == 0:
-                        unitsProcured.append(currentLearner.unitsProcured[prod.index])
-                        observed.append(currentLearner.observedQuality[prod.index])
+                        noise = np.random.laplace(loc=0, scale=(prod.getCapacity(learnerIndex)/(epsilon)))
+                        noise = int(noise) + np.random.binomial(size=1,n=1,p=(noise%1))[0]
+                        unitsProcured.append(max(0,currentLearner.unitsProcured[prod.index] + noise))
+                        q = np.random.random_sample()
+                        observed.append(round(q*unitsProcured[prod.index]))
                     else:
                         noise = np.random.laplace(loc=0, scale=(prod.getCapacity(learnerIndex)/(epsilon)))
                         noise = int(noise) + np.random.binomial(size=1,n=1,p=(noise%1))[0]
                         unitsProcured.append(max(0,currentLearner.unitsProcured[prod.index] + noise))
-                        # unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + laplaceSampling(epsilon,prod.getCapacity(currentLearner.index))))
                         ratio  = unitsProcured[prod.index] / currentLearner.unitsProcured[prod.index]
-                        # observed.append(round(currentLearner.unreportedObservedQualities[prod.index] + np.random.laplace(loc=0, scale=(prod.getCapacity()/(epsilon/10)))))
                         observed.append(round(currentLearner.observedQuality[prod.index]*ratio))
                 else:
                     unitsProcured.append(currentLearner.unitsProcured[prod.index])
@@ -69,8 +70,12 @@ def noisyGaussianSync(producers, learners, learnerIndex, currentRound, epsilon, 
             for prod in producers:
                 if currentLearner.unitsProcured[prod.index] != 0:
                     if subsampling == True and bernoulli.rvs(gamma,size=1)[0] == 0:
-                        unitsProcured.append(currentLearner.unitsProcured[prod.index])
-                        observed.append(currentLearner.observedQuality[prod.index])
+                        sigma = (np.sqrt(2 * np.log(1.25 / delta)) * prod.getCapacity(learnerIndex))/ (epsilon)
+                        noise = np.random.normal(scale=sigma)
+                        noise = int(noise) + np.random.binomial(size=1, n=1, p=(noise % 1))[0]
+                        unitsProcured.append(max(0,currentLearner.unitsProcured[prod.index] + noise))
+                        q = np.random.random_sample()
+                        observed.append(round(q*unitsProcured[prod.index]))
                     else:
                         sigma = (np.sqrt(2 * np.log(1.25 / delta)) * prod.getCapacity(learnerIndex))/ (epsilon)
                         noise = np.random.normal(scale=sigma)
