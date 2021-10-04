@@ -6,8 +6,11 @@ from generator import generatProducers
 import matplotlib.pyplot as plt
 import numpy as np
 sync = 0
-outname = "/home/mll/plots/threshold/out0.txt"
-ep = 0.25
+outname = "/home/mll/plots/threshold3/out0_0.txt"
+# outname = "./out.txt"
+ep = 0.01
+gamma = 0.9
+subs = True
 noThreshold = True
 def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearners,targetQuality,tau): #Initializing producers and learners
     learners = []
@@ -83,7 +86,6 @@ def main():
         return
     epsilon = 0.5
     delta = 10e-2
-    gamma = 0.5
     tau = 3 * math.log(noOfLearners*noOfRounds) / (2 * 0.1 * noOfLearners)
     numberOfSimulations = 10
     # generatProducers()
@@ -100,7 +102,7 @@ def main():
         totalRegrets = [[] for i in range(noOfLearners)]
         averageQualities = [[] for m in range(noOfLearners)]
         # Main Loop
-        roundWiseRegretIndivisual, roundWiseQualityIndivisual = playRounds(noOfRounds=noOfRounds,Learners=Learners,tau=tau,noOfProducers=noOfProducers,Producers=Producers,constR=constR,ActualQuality=ActualQuality,allocationOptimal=allocationOptimal,targetQuality=targetQuality,noOfLearners=noOfLearners,Synchronisation=sync,costs=costs,epsilon=ep,delta=delta,subsampling=False,gamma=gamma)
+        roundWiseRegretIndivisual, roundWiseQualityIndivisual = playRounds(noOfRounds=noOfRounds,Learners=Learners,tau=tau,noOfProducers=noOfProducers,Producers=Producers,constR=constR,ActualQuality=ActualQuality,allocationOptimal=allocationOptimal,targetQuality=targetQuality,noOfLearners=noOfLearners,Synchronisation=sync,costs=costs,epsilon=ep,delta=delta,subsampling=subs,gamma=gamma)
         indivisualTotalRegrets = [indivisualTotalRegrets[i] + roundWiseRegretIndivisual[i] for i in range(noOfRounds)]
 
     t1,t2,t3,t4 = 0, 0, 0, 0
