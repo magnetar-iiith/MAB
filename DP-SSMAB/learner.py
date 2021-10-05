@@ -25,11 +25,7 @@ class Learner():
         for j in range(self.numberOfLearners):
             totalQuantity = [totalQuantity[i] + self.externalUnitsProcured[j][i] for i in range(self.numberOfProducers)]
         for i in range(self.numberOfProducers):
-            # print(currentRound)
-            # print(self.unitsProcured[i])
-            self.ucbCoeff[i] = (math.sqrt((3*math.log(max(2,currentRound),5))/(2*max(1,self.unitsProcured[i] + totalQuantity[i]))))*100
-        # print(self.ucbCoeff)
-        # self.ucbCoeff = self.ucbCoeff
+            self.ucbCoeff[i] = (math.sqrt((3*math.log(max(2,currentRound),5))/(2*max(1,totalQuantity[i]))))*100
 
     def playAllocationOwn(self,allocation,currentRound,producers): # Observing realization of arm pulls and updating estimates
         qualityRealization = []
@@ -52,9 +48,17 @@ class Learner():
 
     def playAllocationExternal(self,observedQualities,unitsProcured,numberOfTimesArmPulled,currentRound,learnerID): # Updating estimates using other player's realizations
         for i in range(self.numberOfProducers):
-            self.externalObservedQualities[learnerID][i] = 0 + observedQualities[i]
-            self.externalNumberOfTimesArmPulled[learnerID][i] = 0 + numberOfTimesArmPulled[i]
-            self.externalUnitsProcured[learnerID][i] = 0 + unitsProcured[i]
+            lcb_internal = self.qualityEstimates[i] - 2*self.ucbCoeff[i]
+            ucb_internal = self.qualityEstimates[i] + 2*self.ucbCoeff[i]
+            q = (observedQualities[i])/(max(1,numberOfTimesArmPulled[i]))
+            if q <= ucb_internal and q >= lcb_internal: 
+                self.externalObservedQualities[learnerID][i] = 0 + observedQualities[i]
+                self.externalNumberOfTimesArmPulled[learnerID][i] = 0 + numberOfTimesArmPulled[i]
+                self.externalUnitsProcured[learnerID][i] = 0 + unitsProcured[i]
+            else:
+                self.externalObservedQualities[learnerID][i] = 0
+                self.externalNumberOfTimesArmPulled[learnerID][i] = 0
+                self.externalUnitsProcured[learnerID][i] = 0
         self.updateUCB(currentRound)
         self.updateQualityEstimates()
 
