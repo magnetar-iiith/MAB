@@ -19,8 +19,8 @@ def generatProducers():
 
     f = open(producerFileName,'w')
     for i in range(noOfProducers):
-        cost = random.randint(1, 100)
-        quality = random.randint(1, 100)
+        cost = random.randint(75, 100)
+        quality = random.randint(75, 100)
         for j in range(noOfLearners):
             entry = str(i) + "," + str(cost) + "," + str(quality) + "," + str(random.randint(1,50)) +"\n"
             f.write(entry)

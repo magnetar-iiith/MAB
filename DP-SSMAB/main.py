@@ -9,9 +9,9 @@ sync = 0
 outname = "/home/mll/plots/threshold3/out0_0.txt"
 # outname = "./out.txt"
 ep = 0.01
-gamma = 0.9
+gamma = 1
 subs = True
-noThreshold = True
+noThreshold = False
 def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearners,targetQuality,tau): #Initializing producers and learners
     learners = []
     producers = []
