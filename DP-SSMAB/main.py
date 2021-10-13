@@ -5,11 +5,11 @@ from planner import *
 from generator import generatProducers
 import matplotlib.pyplot as plt
 import numpy as np
-sync = 0
-outname = "/home/mll/plots/threshold3/out0_0.txt"
-# outname = "./out.txt"
+sync = 2
+# outname = "/home/mll/plots/threshold3/out0_0.txt"
+outname = "./out2.txt"
 ep = 0.01
-gamma = 1
+gamma = 0.9
 subs = True
 noThreshold = False
 def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearners,targetQuality,tau): #Initializing producers and learners
