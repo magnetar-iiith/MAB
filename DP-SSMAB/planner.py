@@ -17,7 +17,7 @@ def perfectSync(producers,learners,learnerIndex,currentRound):
                 currentLearner.numberOfTimesArmPulled,
                 currentRound,
                 learnerIndex)
-    # currentLearner.resetUnreported()
+    currentLearner.resetUnreported()
 
 
 def noisyLaplacianSync(producers, learners, learnerIndex, currentRound,epsilon,subsampling,gamma):
@@ -54,7 +54,7 @@ def noisyLaplacianSync(producers, learners, learnerIndex, currentRound,epsilon,s
                 currentLearner.numberOfTimesArmPulled,
                 currentRound,
                 learnerIndex)
-    # currentLearner.resetUnreported()
+    currentLearner.resetUnreported()
 
 
 def noisyGaussianSync(producers, learners, learnerIndex, currentRound, epsilon, delta,subsampling,gamma):
@@ -94,7 +94,7 @@ def noisyGaussianSync(producers, learners, learnerIndex, currentRound, epsilon, 
                 currentLearner.numberOfTimesArmPulled,
                 currentRound,
                 learnerIndex)
-    # currentLearner.resetUnreported()
+    currentLearner.resetUnreported()
 
 def estimatedRewardForAllocation(actualQuality, allocation,costs):
     reward = 0

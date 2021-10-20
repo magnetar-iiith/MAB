@@ -53,18 +53,26 @@ class Learner():
             q = (observedQualities[i])/(max(1,numberOfTimesArmPulled[i]))
             if q <= ucb_internal and q >= lcb_internal: 
                 # print(currentRound)
-                self.externalObservedQualities[learnerID][i] = (2*observedQualities[i])/2
-                self.externalNumberOfTimesArmPulled[learnerID][i] =  (2*numberOfTimesArmPulled[i])/2
-                self.externalUnitsProcured[learnerID][i] = (2*unitsProcured[i])/2
+                self.externalObservedQualities[learnerID][i] += observedQualities[i]
+                self.externalNumberOfTimesArmPulled[learnerID][i] +=  numberOfTimesArmPulled[i]
+                self.externalUnitsProcured[learnerID][i] += unitsProcured[i]
             else:
                 continue
         self.updateUCB(currentRound)
         self.updateQualityEstimates()
 
+    # def playAllocationExternal(self,observedQualities,unitsProcured,numberOfTimesArmPulled,currentRound,learnerID): # Updating estimates using other player's realizations
+    #     for i in range(self.numberOfProducers):
+    #         self.externalObservedQualities[learnerID][i] += observedQualities[i]
+    #         self.externalNumberOfTimesArmPulled[learnerID][i] +=  numberOfTimesArmPulled[i]
+    #         self.externalUnitsProcured[learnerID][i] += unitsProcured[i]
+    #     self.updateUCB(currentRound)
+    #     self.updateQualityEstimates()
+
     def resetUnreported(self):
-        self.externalObservedQualities = [[0 for i in range(numberOfProducers)] for j in range(self.numberOfLearners)]
-        self.externalUnitsProcured = [[0 for i in range(numberOfProducers)] for j in range(self.numberOfLearners)]
-        self.externalNumberOfTimesArmPulled = [[0 for i in range(numberOfProducers)] for j in range(self.numberOfLearners)]
+        self.observedQualities = [0 for i in range(self.numberOfProducers)]
+        self.unitsProcured = [0 for i in range(self.numberOfProducers)]
+        self.numberOfTimesArmPulled = [0 for i in range(self.numberOfProducers)]
 
     def getOptimalAllocation(self,producers,constR): # Getting optimal allocation based on current ucb estimates using dpss
         allocation = gss(producers,self.targetQuality,self.ucbEstimates,constR,self.index)
