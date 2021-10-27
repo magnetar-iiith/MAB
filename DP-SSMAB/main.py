@@ -5,9 +5,9 @@ from planner import *
 from generator import generatProducers
 import matplotlib.pyplot as plt
 import numpy as np
-sync = 2
+sync = 0
 # outname = "/home/mll/plots/threshold3/out0_0.txt"
-outname = "./out2.txt"
+outname = "./out0.txt"
 ep = 0.01
 gamma = 0.9
 subs = True

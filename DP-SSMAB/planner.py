@@ -57,6 +57,46 @@ def noisyLaplacianSync(producers, learners, learnerIndex, currentRound,epsilon,s
     currentLearner.resetUnreported()
 
 
+# def noisyGaussianSync(producers, learners, learnerIndex, currentRound, epsilon, delta,subsampling,gamma):
+#     currentLearner = None
+#     for learner in learners:
+#         if learner.index == learnerIndex:
+#             currentLearner = learner
+#     for learner in learners:
+#         if learner.index != learnerIndex:
+#             unitsProcured = []
+#             observed = []
+#             # Adding Gaussian noise
+#             for prod in producers:
+#                 if currentLearner.unitsProcured[prod.index] != 0:
+#                     if subsampling == True and bernoulli.rvs(gamma,size=1)[0] == 0:
+#                         sigma = (np.sqrt(2 * np.log(1.25 / delta)) * prod.getCapacity(learnerIndex))/ (epsilon)
+#                         noise = np.random.normal(scale=sigma)
+#                         noise = int(noise) + np.random.binomial(size=1, n=1, p=(noise % 1))[0]
+#                         unitsProcured.append(max(0,currentLearner.unitsProcured[prod.index] + noise))
+#                         q = np.random.random_sample()
+#                         observed.append(round(q*unitsProcured[prod.index]))
+#                     else:
+#                         sigma = (np.sqrt(2 * np.log(1.25 / delta)) * prod.getCapacity(learnerIndex))/ (epsilon)
+#                         noise = np.random.normal(scale=sigma)
+#                         noise = int(noise) + np.random.binomial(size=1, n=1, p=(noise % 1))[0]
+#                         unitsProcured.append(max(0,currentLearner.unitsProcured[prod.index] + noise))
+#                         # unitsProcured.append(round(currentLearner.unreportedUnitsProcured[prod.index] + gaussianSampling(sigma)))
+#                         ratio = unitsProcured[prod.index] / currentLearner.unitsProcured[prod.index]
+#                         observed.append(round(currentLearner.observedQuality[prod.index]*ratio))
+#                 else:
+#                     unitsProcured.append(currentLearner.unitsProcured[prod.index])
+#                     observed.append(currentLearner.observedQuality[prod.index])
+#             # Sync using noisy values
+#             learner.playAllocationExternal(
+#                 observed,
+#                 unitsProcured,
+#                 currentLearner.numberOfTimesArmPulled,
+#                 currentRound,
+#                 learnerIndex)
+#     currentLearner.resetUnreported()
+
+
 def noisyGaussianSync(producers, learners, learnerIndex, currentRound, epsilon, delta,subsampling,gamma):
     currentLearner = None
     for learner in learners:
@@ -69,12 +109,16 @@ def noisyGaussianSync(producers, learners, learnerIndex, currentRound, epsilon, 
             # Adding Gaussian noise
             for prod in producers:
                 if currentLearner.unitsProcured[prod.index] != 0:
-                    if subsampling == True and bernoulli.rvs(gamma,size=1)[0] == 0:
+                    if subsampling == True:
                         sigma = (np.sqrt(2 * np.log(1.25 / delta)) * prod.getCapacity(learnerIndex))/ (epsilon)
                         noise = np.random.normal(scale=sigma)
                         noise = int(noise) + np.random.binomial(size=1, n=1, p=(noise % 1))[0]
                         unitsProcured.append(max(0,currentLearner.unitsProcured[prod.index] + noise))
                         q = np.random.random_sample()
+                        q = q - 0.5
+                        q = q*0.01
+                        # q = q*(1/currentRound)
+                        # q = q*(1/(5*currentRound))
                         observed.append(round(q*unitsProcured[prod.index]))
                     else:
                         sigma = (np.sqrt(2 * np.log(1.25 / delta)) * prod.getCapacity(learnerIndex))/ (epsilon)
