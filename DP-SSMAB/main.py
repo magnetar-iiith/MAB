@@ -6,8 +6,8 @@ from generator import generatProducers
 import matplotlib.pyplot as plt
 import numpy as np
 sync = 3
-outname = "/home/mll/plots2/threshold/noisyQ_static_unreported.txt"
-# outname = "./out0.txt"
+# outname = "/home/mll/plots2/threshold/noisyQ_static_unreported.txt"
+outname = "./out0.txt"
 ep = 0.01
 gamma = 0.9
 subs = True

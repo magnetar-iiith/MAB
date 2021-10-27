@@ -98,7 +98,7 @@ def noisyGaussianSync(producers, learners, learnerIndex, currentRound, epsilon, 
                 currentLearner.numberOfTimesArmPulled,
                 currentRound,
                 learnerIndex)
-    # currentLearner.resetUnreported()
+    currentLearner.resetUnreported()
 
 def estimatedRewardForAllocation(actualQuality, allocation,costs):
     reward = 0
