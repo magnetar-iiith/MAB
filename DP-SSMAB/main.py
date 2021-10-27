@@ -6,7 +6,7 @@ from generator import generatProducers
 import matplotlib.pyplot as plt
 import numpy as np
 sync = 3
-outname = "/home/mll/plots/threshold3/noisyQ_static_unreported.txt"
+outname = "/home/mll/plots2/threshold/noisyQ_static_unreported.txt"
 # outname = "./out0.txt"
 ep = 0.01
 gamma = 0.9
@@ -86,6 +86,7 @@ def main():
         return
     epsilon = 0.5
     delta = 10e-2
+    # tau = 18
     tau = 3 * math.log(noOfLearners*noOfRounds) / (2 * 0.1 * noOfLearners)
     numberOfSimulations = 10
     # generatProducers()

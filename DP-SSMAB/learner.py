@@ -1,5 +1,6 @@
 import math 
 from oracle import dpss, gss
+import copy
 class Learner():
     def __init__(self,index,numberOfProducers,tau,targetQuality,numberOfLearners):
         self.index = index #Index Number of the learner
@@ -63,9 +64,13 @@ class Learner():
 
     def playAllocationExternal(self,observedQualities,unitsProcured,numberOfTimesArmPulled,currentRound,learnerID): # Updating estimates using other player's realizations
         for i in range(self.numberOfProducers):
-            self.externalObservedQualities[learnerID][i] += observedQualities[i]
-            self.externalNumberOfTimesArmPulled[learnerID][i] +=  numberOfTimesArmPulled[i]
-            self.externalUnitsProcured[learnerID][i] += unitsProcured[i]
+            # self.externalObservedQualities[learnerID][i] = copy.deepcopy(observedQualities[i])
+            # self.externalNumberOfTimesArmPulled[learnerID][i] =  copy.deepcopy(numberOfTimesArmPulled[i])
+            # self.externalUnitsProcured[learnerID][i] = copy.deepcopy(unitsProcured[i])
+
+            self.externalObservedQualities[learnerID][i] = observedQualities[i]
+            self.externalNumberOfTimesArmPulled[learnerID][i] =  numberOfTimesArmPulled[i]
+            self.externalUnitsProcured[learnerID][i] = unitsProcured[i]
         self.updateUCB(currentRound)
         self.updateQualityEstimates()
 
