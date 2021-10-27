@@ -46,28 +46,28 @@ class Learner():
         self.updateQualityEstimates()
         return qualityRealization
 
-    def playAllocationExternal(self,observedQualities,unitsProcured,numberOfTimesArmPulled,currentRound,learnerID): # Updating estimates using other player's realizations
-        for i in range(self.numberOfProducers):
-            lcb_internal = self.qualityEstimates[i] - 2*self.ucbCoeff[i]
-            ucb_internal = self.qualityEstimates[i] + 2*self.ucbCoeff[i]
-            q = (observedQualities[i])/(max(1,numberOfTimesArmPulled[i]))
-            if q <= ucb_internal and q >= lcb_internal: 
-                # print(currentRound)
-                self.externalObservedQualities[learnerID][i] += observedQualities[i]
-                self.externalNumberOfTimesArmPulled[learnerID][i] +=  numberOfTimesArmPulled[i]
-                self.externalUnitsProcured[learnerID][i] += unitsProcured[i]
-            else:
-                continue
-        self.updateUCB(currentRound)
-        self.updateQualityEstimates()
-
     # def playAllocationExternal(self,observedQualities,unitsProcured,numberOfTimesArmPulled,currentRound,learnerID): # Updating estimates using other player's realizations
     #     for i in range(self.numberOfProducers):
-    #         self.externalObservedQualities[learnerID][i] += observedQualities[i]
-    #         self.externalNumberOfTimesArmPulled[learnerID][i] +=  numberOfTimesArmPulled[i]
-    #         self.externalUnitsProcured[learnerID][i] += unitsProcured[i]
+    #         lcb_internal = self.qualityEstimates[i] - 2*self.ucbCoeff[i]
+    #         ucb_internal = self.qualityEstimates[i] + 2*self.ucbCoeff[i]
+    #         q = (observedQualities[i])/(max(1,numberOfTimesArmPulled[i]))
+    #         if q <= ucb_internal and q >= lcb_internal: 
+    #             # print(currentRound)
+    #             self.externalObservedQualities[learnerID][i] += observedQualities[i]
+    #             self.externalNumberOfTimesArmPulled[learnerID][i] +=  numberOfTimesArmPulled[i]
+    #             self.externalUnitsProcured[learnerID][i] += unitsProcured[i]
+    #         else:
+    #             continue
     #     self.updateUCB(currentRound)
     #     self.updateQualityEstimates()
+
+    def playAllocationExternal(self,observedQualities,unitsProcured,numberOfTimesArmPulled,currentRound,learnerID): # Updating estimates using other player's realizations
+        for i in range(self.numberOfProducers):
+            self.externalObservedQualities[learnerID][i] += observedQualities[i]
+            self.externalNumberOfTimesArmPulled[learnerID][i] +=  numberOfTimesArmPulled[i]
+            self.externalUnitsProcured[learnerID][i] += unitsProcured[i]
+        self.updateUCB(currentRound)
+        self.updateQualityEstimates()
 
     def resetUnreported(self):
         self.observedQualities = [0 for i in range(self.numberOfProducers)]
