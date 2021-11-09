@@ -6,8 +6,8 @@ from generator import generatProducers
 import matplotlib.pyplot as plt
 import numpy as np
 sync = 3
-# outname = "/home/mll/plots2/threshold/noisyQ_static_unreported.txt"
-outname = "./out0.txt"
+outname = "/home/mll/plots/final/unsync"
+# outname = "./out0"
 ep = 0.01
 gamma = 0.9
 subs = True
@@ -88,7 +88,7 @@ def main():
     delta = 10e-2
     # tau = 18
     tau = 3 * math.log(noOfLearners*noOfRounds) / (2 * 0.1 * noOfLearners)
-    numberOfSimulations = 10
+    numberOfSimulations = 40
     # generatProducers()
 
     indivisualTotalRegrets = [0 for i in range(noOfRounds)]
@@ -96,6 +96,7 @@ def main():
     laplacianTotalRegrets = [0 for i in range(noOfRounds)]
     gaussianTotalRegrets = [0 for i in range(noOfRounds)]
     
+    x = np.arange(0,noOfRounds)
     for simulationNumber in range(numberOfSimulations):
         print("Simulation Number " + str(simulationNumber))
         Producers, Learners ,ActualQuality, costs = initializeLearnersProducers(producerFileName=producerFileName,numberOfLearners=noOfLearners,numberOfProducers=noOfProducers,targetQuality=targetQuality,tau=tau)
@@ -104,15 +105,20 @@ def main():
         averageQualities = [[] for m in range(noOfLearners)]
         # Main Loop
         roundWiseRegretIndivisual, roundWiseQualityIndivisual = playRounds(noOfRounds=noOfRounds,Learners=Learners,tau=tau,noOfProducers=noOfProducers,Producers=Producers,constR=constR,ActualQuality=ActualQuality,allocationOptimal=allocationOptimal,targetQuality=targetQuality,noOfLearners=noOfLearners,Synchronisation=sync,costs=costs,epsilon=ep,delta=delta,subsampling=subs,gamma=gamma)
+        lines = []
+        for idx in range(noOfRounds):
+            line = str(x[idx]) + " " + str(roundWiseRegretIndivisual[idx]) + "\n"
+            lines.append(line)
+        with open(outname + '_s' + str(simulationNumber) + ".txt", "w") as f:
+            f.writelines(lines)
         indivisualTotalRegrets = [indivisualTotalRegrets[i] + roundWiseRegretIndivisual[i] for i in range(noOfRounds)]
 
-    t1,t2,t3,t4 = 0, 0, 0, 0
-    y1,y2,y3,y4 = [], [], [], []
+    t1 = 0
+    y1 = []
     for i in range(noOfRounds):
         t1 += indivisualTotalRegrets[i]
         y1.append(t1/numberOfSimulations)
-    x = np.arange(0,noOfRounds)
-    f = open(outname, "w")
+    f = open(outname + ".txt", "w")
     lines = []
     for idx in range(noOfRounds):
         line = str(x[idx]) + " " + str(y1[idx]) + "\n"

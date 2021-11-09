@@ -1,6 +1,6 @@
 import math 
 from oracle import dpss, gss
-import copy
+
 class Learner():
     def __init__(self,index,numberOfProducers,tau,targetQuality,numberOfLearners):
         self.index = index #Index Number of the learner
@@ -35,13 +35,13 @@ class Learner():
             qualityRealization.append(realization)
             # 
             self.unitsProcured[i] += allocation[i]
-            self.externalUnitsProcured[self.index][i] += copy.deepcopy(allocation[i])
+            self.externalUnitsProcured[self.index][i] += allocation[i]
             # 
             self.numberOfTimesArmPulled[i] += 1
             self.externalNumberOfTimesArmPulled[self.index][i] += 1
             # 
             self.observedQuality[i] += realization
-            self.externalObservedQualities[self.index][i] += copy.deepcopy(realization)
+            self.externalObservedQualities[self.index][i] += realization
         # self.history.append([allocation[i],qualityRealization[i]] for i in range(self.numberOfProducers))
         self.updateUCB(currentRound)
         self.updateQualityEstimates()
@@ -64,13 +64,9 @@ class Learner():
 
     def playAllocationExternal(self,observedQualities,unitsProcured,numberOfTimesArmPulled,currentRound,learnerID): # Updating estimates using other player's realizations
         for i in range(self.numberOfProducers):
-            self.externalObservedQualities[learnerID][i] += copy.deepcopy(observedQualities[i])
-            self.externalNumberOfTimesArmPulled[learnerID][i] +=  copy.deepcopy(numberOfTimesArmPulled[i])
-            self.externalUnitsProcured[learnerID][i] += copy.deepcopy(unitsProcured[i])
-
-            # self.externalObservedQualities[learnerID][i] += observedQualities[i]
-            # self.externalNumberOfTimesArmPulled[learnerID][i] +=  numberOfTimesArmPulled[i]
-            # self.externalUnitsProcured[learnerID][i] += unitsProcured[i]
+            self.externalObservedQualities[learnerID][i] += observedQualities[i]
+            self.externalNumberOfTimesArmPulled[learnerID][i] +=  numberOfTimesArmPulled[i]
+            self.externalUnitsProcured[learnerID][i] += unitsProcured[i]
         self.updateUCB(currentRound)
         self.updateQualityEstimates()
 
