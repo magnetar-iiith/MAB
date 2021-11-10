@@ -68,14 +68,18 @@ def noisyGaussianSync(producers, learners, learnerIndex, currentRound, epsilon, 
             # Adding Gaussian noise
             for prod in producers:
                 if currentLearner.unitsProcured[prod.index] != 0:
+                    sample = np.random.random_sample()
+                    # if subsampling == True and sample > gamma:
                     if subsampling == True:
                         sigma = (np.sqrt(2 * np.log(1.25 / delta)) * prod.getCapacity(learnerIndex))/ (epsilon)
                         noise = np.random.normal(scale=sigma)
                         noise = int(noise) + np.random.binomial(size=1, n=1, p=(noise % 1))[0]
                         unitsProcured.append(max(0,currentLearner.unitsProcured[prod.index] + noise))
+                        # q = q + np.random.normal(scale=(sigma/prod.getCapacity(learnerIndex)))
+                        # q = min(1,max(0,q))
                         q = np.random.random_sample()
                         q = q - 0.5
-                        q = q*0.01
+                        q = q*0.1
                         # q = q*(1/currentRound)
                         # q = q*(1/(5*currentRound))
                         q = q + (currentLearner.observedQuality[prod.index]/currentLearner.unitsProcured[prod.index])
