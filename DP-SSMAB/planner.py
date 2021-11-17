@@ -75,11 +75,12 @@ def noisyGaussianSync(producers, learners, learnerIndex, currentRound, epsilon, 
                         noise = np.random.normal(scale=sigma)
                         noise = int(noise) + np.random.binomial(size=1, n=1, p=(noise % 1))[0]
                         unitsProcured.append(max(0,currentLearner.unitsProcured[prod.index] + noise))
-                        # q = q + np.random.normal(scale=(sigma/prod.getCapacity(learnerIndex)))
-                        # q = min(1,max(0,q))
-                        q = np.random.random_sample()
-                        q = q - 0.5
-                        q = q*0.1
+                        sigma2 = (np.sqrt(2 * np.log(1.25 / delta)) * 0.2)/ (10*epsilon)
+                        q = min(0.7,max(0.9,q)) + np.random.normal(scale=(sigma2))
+                        q = min(1,max(0,q))
+                        # q = np.random.random_sample()
+                        # q = q - 0.5
+                        # q = q*0.1
                         # q = q*(1/currentRound)
                         # q = q*(1/(5*currentRound))
                         q = q + (currentLearner.observedQuality[prod.index]/currentLearner.unitsProcured[prod.index])
