@@ -15,9 +15,9 @@ class Learner():
         self.qualityEstimates = [0 for i in range(numberOfProducers)]   #Emperical current estimate of qualities
         self.ucbEstimates = [0 for i in range(numberOfProducers)]   #UCB estimate of qualities
         self.history = []   #Record of past pulls
-        self.externalObservedQualities = [[j for i in range(numberOfProducers)] for j in range(numberOfLearners)]
-        self.externalUnitsProcured = [[j for i in range(numberOfProducers)] for j in range(numberOfLearners)]
-        self.externalNumberOfTimesArmPulled = [[j for i in range(numberOfProducers)] for j in range(numberOfLearners)]
+        self.externalObservedQualities = [[0 for i in range(numberOfProducers)] for j in range(numberOfLearners)]
+        self.externalUnitsProcured = [[0 for i in range(numberOfProducers)] for j in range(numberOfLearners)]
+        self.externalNumberOfTimesArmPulled = [[0 for i in range(numberOfProducers)] for j in range(numberOfLearners)]
         self.threshold = 2
         self.numberOfLearners = numberOfLearners
 
@@ -88,14 +88,14 @@ class Learner():
             totalQuantity = [totalQuantity[i] + self.externalUnitsProcured[j][i] for i in range(self.numberOfProducers)]
         self.qualityEstimates = [100*totalQuality[i]/max(1,totalQuantity[i]) for i in range(self.numberOfProducers)]
         self.ucbEstimates = [min(100,self.qualityEstimates[i] + self.ucbCoeff[i]) for i in range(self.numberOfProducers)]
-        # print(self.ucbEstimates)
-
+    
     def updateThreshold(self,n):
         # self.threshold += math.ceil(n/math.log(n))
         # self.threshold += math.ceil(math.sqrt(n))
         self.threshold += self.threshold
         # self.threshold = self.threshold
         # self.threshold = pow(2,self.threshold)
+
     def getThreshold(self):
         return self.threshold
 
