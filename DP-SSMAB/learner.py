@@ -1,5 +1,6 @@
 import math 
 from oracle import dpss, gss
+from random import choices
 
 class Learner():
     def __init__(self,index,numberOfProducers,tau,targetQuality,numberOfLearners):
@@ -20,6 +21,8 @@ class Learner():
         self.externalNumberOfTimesArmPulled = [[0 for i in range(numberOfProducers)] for j in range(numberOfLearners)]
         self.threshold = 2
         self.numberOfLearners = numberOfLearners
+        self.distribution = [[0 for i in range(0,101)] for j in range(numberOfProducers)]
+        self.sum = [0 for j in  range(numberOfProducers)]
 
     def updateUCB(self, currentRound):  # Updating UCB estimates for each of the producer        
         totalQuantity = [0 for i in range(self.numberOfProducers)]
@@ -42,6 +45,9 @@ class Learner():
             # 
             self.observedQuality[i] += realization
             self.externalObservedQualities[self.index][i] += realization
+            self.distribution[i][int(round(realization*100/max(1,allocation[i])))] += max(0,allocation[i])
+            self.sum[i] += max(0, round(allocation[i]))
+            # print(i, round(realization*100/max(1, allocation[i])), allocation[i])
         # self.history.append([allocation[i],qualityRealization[i]] for i in range(self.numberOfProducers))
         self.updateUCB(currentRound)
         self.updateQualityEstimates()
@@ -67,8 +73,19 @@ class Learner():
             self.externalObservedQualities[learnerID][i] += observedQualities[i]
             self.externalNumberOfTimesArmPulled[learnerID][i] +=  numberOfTimesArmPulled[i]
             self.externalUnitsProcured[learnerID][i] += unitsProcured[i]
+            # realization = observedQualities[i]/max(1, unitsProcured[i])
+            # print(realization)
+            # self.distribution[i][round(min(100,max(1,int(realization*100))))] += max(0,round(unitsProcured[i]))
+            # self.sum[i] += max(0, round(unitsProcured[i]))
         self.updateUCB(currentRound)
         self.updateQualityEstimates()
+
+    def sampleQualities(self,prodIndex):
+        x = [i for i in range(1,101)]
+        wt = [self.distribution[prodIndex][i] for i in range(1,101)]
+        return choices(x,wt)[0]
+        # return wt
+
 
     def resetUnreported(self):
         for i in range(self.numberOfProducers):

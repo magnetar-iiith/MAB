@@ -5,10 +5,11 @@ from planner import *
 from generator import generatProducers
 import matplotlib.pyplot as plt
 import numpy as np
-sync = 0
-outname = "/home/mll/plots/final4/unsync"
+sync = 3
+outname = "/home/mll/plots/final5/unsync"
 # outname = "./out2"
 ep = 0.01
+delta = 10e-2
 gamma = 0.9
 subs = True
 noThreshold = False
@@ -84,25 +85,18 @@ def main():
     except:
         print("parameters.txt doesn't contain parameters in right format. Format - <noOfRounds>,<noOfProducers>,<noOfLearners>,<targetQuality>,<tau>")
         return
-    epsilon = 0.5
-    delta = 10e-2
-    # tau = 18
     tau = 3 * math.log(noOfLearners*noOfRounds) / (2 * 0.1 * noOfLearners)
     numberOfSimulations = 5
-    # generatProducers()
 
     indivisualTotalRegrets = [0 for i in range(noOfRounds)]
-    perfectTotalRegrets = [0 for i in range(noOfRounds)]
-    laplacianTotalRegrets = [0 for i in range(noOfRounds)]
-    gaussianTotalRegrets = [0 for i in range(noOfRounds)]
-    
+
+
     x = np.arange(0,noOfRounds)
     for simulationNumber in range(numberOfSimulations):
         print("Simulation Number " + str(simulationNumber))
         Producers, Learners ,ActualQuality, costs = initializeLearnersProducers(producerFileName=producerFileName,numberOfLearners=noOfLearners,numberOfProducers=noOfProducers,targetQuality=targetQuality,tau=tau)
         allocationOptimal = optimalAllocation(Producers, targetQuality, ActualQuality, constR, noOfLearners)
-        totalRegrets = [[] for i in range(noOfLearners)]
-        averageQualities = [[] for m in range(noOfLearners)]
+
         # Main Loop
         roundWiseRegretIndivisual, roundWiseQualityIndivisual = playRounds(noOfRounds=noOfRounds,Learners=Learners,tau=tau,noOfProducers=noOfProducers,Producers=Producers,constR=constR,ActualQuality=ActualQuality,allocationOptimal=allocationOptimal,targetQuality=targetQuality,noOfLearners=noOfLearners,Synchronisation=sync,costs=costs,epsilon=ep,delta=delta,subsampling=subs,gamma=gamma)
         lines = []
