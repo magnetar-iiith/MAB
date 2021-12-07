@@ -6,7 +6,7 @@ from generator import generatProducers
 import matplotlib.pyplot as plt
 import numpy as np
 sync = 0
-outname = "/home/mll/plots/final5/unsync"
+outname = "/home/mll/plots/final6/unsync"
 # outname = "./out2"
 ep = 0.01
 delta = 10e-2
@@ -37,7 +37,8 @@ def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearn
 
 def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, ActualQuality, allocationOptimal,targetQuality,noOfLearners,Synchronisation,costs,epsilon,delta,subsampling,gamma):
     roundWiseRegret = [0 for i in range(noOfRounds)]
-    roundWiseQuality = [0 for i in range(noOfRounds)]
+    # roundWiseQuality = [0 for i in range(noOfRounds)]
+    roundWiseQuality = 1
     for i in range(noOfRounds):
         # print("Round " + str(i))
         j = 0
@@ -46,16 +47,15 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
             if i <= tau:
                 allocation = [k.getCapacity(learner.index) for k in Producers]
             else:
-                # print(i)
                 allocation = learner.getOptimalAllocation(Producers, constR)
-                # print(allocation)
             realization = learner.playAllocationOwn(allocation,i,Producers)
             regret = max(0,calculateRegret(ActualQuality,allocationOptimal[learner.index],allocation,costs))
             avgQuality = averageQualityForAllocation(ActualQuality,allocation)
             if avgQuality <= targetQuality:
-                regret = estimatedRewardForAllocation(ActualQuality,allocationOptimal[learner.index],costs)
+                roundWiseQuality = 0
+                # regret = estimatedRewardForAllocation(ActualQuality,allocationOptimal[learner.index],costs)
             roundWiseRegret[i] += regret
-            roundWiseQuality[i] += (avgQuality - targetQuality)/noOfLearners
+            # roundWiseQuality[i] += (avgQuality - targetQuality)/noOfLearners
             if i > learner.getThreshold() or noThreshold == True:
                 if Synchronisation == 1:
                     perfectSync(Producers,Learners,learner.index,i)
@@ -93,6 +93,7 @@ def main():
 
 
     x = np.arange(0,noOfRounds)
+    qualityMet = 0
     for simulationNumber in range(numberOfSimulations):
         print("Simulation Number " + str(simulationNumber))
         Producers, Learners ,ActualQuality, costs = initializeLearnersProducers(producerFileName=producerFileName,numberOfLearners=noOfLearners,numberOfProducers=noOfProducers,targetQuality=targetQuality,tau=tau)
@@ -100,6 +101,7 @@ def main():
 
         # Main Loop
         roundWiseRegretIndivisual, roundWiseQualityIndivisual = playRounds(noOfRounds=noOfRounds,Learners=Learners,tau=tau,noOfProducers=noOfProducers,Producers=Producers,constR=constR,ActualQuality=ActualQuality,allocationOptimal=allocationOptimal,targetQuality=targetQuality,noOfLearners=noOfLearners,Synchronisation=sync,costs=costs,epsilon=ep,delta=delta,subsampling=subs,gamma=gamma)
+        qualityMet += roundWiseQualityIndivisual
         lines = []
         for idx in range(noOfRounds):
             line = str(x[idx]) + " " + str(roundWiseRegretIndivisual[idx]) + "\n"
@@ -120,6 +122,8 @@ def main():
         lines.append(line)
     f.writelines(lines)
     f.close()
+    with open(outname + "_q.txt", "w") as g:
+        g.write((qualityMet)/(noOfRounds*numberOfSimulations))
 
 if __name__ == "__main__":
     main()
