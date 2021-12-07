@@ -21,8 +21,8 @@ class Learner():
         self.externalNumberOfTimesArmPulled = [[0 for i in range(numberOfProducers)] for j in range(numberOfLearners)]
         self.threshold = 2
         self.numberOfLearners = numberOfLearners
-        self.distribution = [[0 for i in range(0,101)] for j in range(numberOfProducers)]
-        self.sum = [0 for j in  range(numberOfProducers)]
+        self.distribution = [[1 for i in range(0,101)] for j in range(numberOfProducers)]
+        self.sum = [100 for j in  range(numberOfProducers)]
 
     def updateUCB(self, currentRound):  # Updating UCB estimates for each of the producer        
         totalQuantity = [0 for i in range(self.numberOfProducers)]
@@ -103,7 +103,7 @@ class Learner():
         for j in range(self.numberOfLearners):
             totalQuality = [totalQuality[i] + self.externalObservedQualities[j][i] for i in range(self.numberOfProducers)]
             totalQuantity = [totalQuantity[i] + self.externalUnitsProcured[j][i] for i in range(self.numberOfProducers)]
-        self.qualityEstimates = [100*totalQuality[i]/max(1,totalQuantity[i]) for i in range(self.numberOfProducers)]
+        self.qualityEstimates = [100*(totalQuality[i]/max(1,totalQuantity[i])) for i in range(self.numberOfProducers)]
         self.ucbEstimates = [min(100,self.qualityEstimates[i] + self.ucbCoeff[i]) for i in range(self.numberOfProducers)]
     
     def updateThreshold(self,n):

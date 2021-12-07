@@ -104,7 +104,8 @@ def gss(producers, alpha, qualityEstimate, constR, learnerID):
     while p < len(S3) and q < len(S2):
         prod2, prod3 = S2[q], S3[p]
         val2, val3 = (constR*qualityEstimate[prod2.index] - prod2.getCost())/(alpha-qualityEstimate[prod2.index]), (constR*qualityEstimate[prod3.index] - prod3.getCost())/(alpha-qualityEstimate[prod3.index])
-        if val2 >= val3:
+        # print(val2,val3)
+        if val2 <= val3:
             break
 
         ratio = abs((alpha-qualityEstimate[prod2.index]) / (alpha-qualityEstimate[prod3.index]))
@@ -113,6 +114,8 @@ def gss(producers, alpha, qualityEstimate, constR, learnerID):
         if(w3 > prod3.getRemainingCapacity(learnerID)):
             w3 = prod3.getRemainingCapacity(learnerID)
             w2 = prod3.getRemainingCapacity(learnerID)/ratio
+        # print(prod2.index,alpha-qualityEstimate[prod2.index],w2,w2*(alpha-qualityEstimate[prod2.index]))
+        # print(prod3.index,alpha-qualityEstimate[prod3.index],w3,w3*(alpha-qualityEstimate[prod3.index]))
         x = allocate(x, prod2, w2,learnerID)
         x = allocate(x, prod3, w3,learnerID)
         if prod2.getRemainingCapacity(learnerID) == 0:

@@ -5,7 +5,7 @@ from planner import *
 from generator import generatProducers
 import matplotlib.pyplot as plt
 import numpy as np
-sync = 3
+sync = 0
 outname = "/home/mll/plots/final5/unsync"
 # outname = "./out2"
 ep = 0.01
@@ -46,6 +46,7 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
             if i <= tau:
                 allocation = [k.getCapacity(learner.index) for k in Producers]
             else:
+                # print(i)
                 allocation = learner.getOptimalAllocation(Producers, constR)
                 # print(allocation)
             realization = learner.playAllocationOwn(allocation,i,Producers)
@@ -86,7 +87,7 @@ def main():
         print("parameters.txt doesn't contain parameters in right format. Format - <noOfRounds>,<noOfProducers>,<noOfLearners>,<targetQuality>,<tau>")
         return
     tau = 3 * math.log(noOfLearners*noOfRounds) / (2 * 0.1 * noOfLearners)
-    numberOfSimulations = 5
+    numberOfSimulations = 10
 
     indivisualTotalRegrets = [0 for i in range(noOfRounds)]
 

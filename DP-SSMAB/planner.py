@@ -138,5 +138,3 @@ def optimalAllocation(producers, alpha, quality, contR, noOfLearners):
         temp = gss(producers,alpha,quality,contR, i)
         optimalAllocations.append(temp)
     return optimalAllocations
-
-
