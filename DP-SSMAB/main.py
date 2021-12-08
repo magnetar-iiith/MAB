@@ -5,10 +5,10 @@ from planner import *
 from generator import generatProducers
 import matplotlib.pyplot as plt
 import numpy as np
-sync = 0
-outname = "/home/mll/plots/final6/unsync"
-# outname = "./out2"
-ep = 0.01
+sync = 3
+# outname = "/home/mll/plots/final6/unsync"
+outname = "./out2"
+ep = 0.05
 delta = 10e-2
 gamma = 0.9
 subs = True
@@ -61,7 +61,7 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
                     perfectSync(Producers,Learners,learner.index,i)
                 elif Synchronisation == 2:
                     noisyLaplacianSync(Producers,Learners,learner.index,i,epsilon,subsampling,gamma)
-                elif Synchronisation == 3:
+                elif Synchronisation == 3 and i > tau:
                     noisyGaussianSync(Producers,Learners,learner.index,i,epsilon,delta,subsampling,gamma)
                 learner.updateThreshold(noOfRounds)
             j += 1       
@@ -87,7 +87,8 @@ def main():
         print("parameters.txt doesn't contain parameters in right format. Format - <noOfRounds>,<noOfProducers>,<noOfLearners>,<targetQuality>,<tau>")
         return
     tau = 3 * math.log(noOfLearners*noOfRounds) / (2 * 0.1 * noOfLearners)
-    numberOfSimulations = 10
+    # print(tau)
+    numberOfSimulations = 2
 
     indivisualTotalRegrets = [0 for i in range(noOfRounds)]
 
@@ -123,7 +124,7 @@ def main():
     f.writelines(lines)
     f.close()
     with open(outname + "_q.txt", "w") as g:
-        g.write((qualityMet)/(noOfRounds*numberOfSimulations))
+        g.write(str((qualityMet)/(noOfRounds*numberOfSimulations)))
 
 if __name__ == "__main__":
     main()

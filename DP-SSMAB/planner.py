@@ -72,12 +72,14 @@ def noisyGaussianSync(producers, learners, learnerIndex, currentRound, epsilon, 
                     # if subsampling == True and sample > gamma:
                     if subsampling == True:
                         sigma = (np.sqrt(2 * np.log(1.25 / delta)) * prod.getCapacity(learnerIndex))/ (epsilon)
-                        # sigma2 = (np.sqrt(2 * np.log(1.25 / delta)) * prod.getCapacity(learnerIndex))/ (epsilon)
-                        # noise2 = np.random.normal(scale=sigma2)
+                        sigma2 = (np.sqrt(2 * np.log(1.25 / delta)) * prod.getCapacity(learnerIndex))/ (epsilon)
                         noise = np.random.normal(scale=sigma)
+                        noise2 = np.random.normal(scale=sigma2)
                         noise = int(noise) + np.random.binomial(size=1, n=1, p=(noise % 1))[0]
+                        noise2 = int(noise2) + np.random.binomial(size=1, n=1, p=(noise2 % 1))[0]
+                        
                         unitsProcured.append(max(0,currentLearner.unitsProcured[prod.index] + noise))
-                        sigma2 = (np.sqrt(2 * np.log(1.25 / delta)) * 0.1)/ (100*epsilon)
+                        # sigma2 = (np.sqrt(2 * np.log(1.25 / delta)) * 0.1)/ (100*epsilon)
                         # q1 = currentLearner.observedQuality[prod.index]/currentLearner.unitsProcured[prod.index]
                         # q = min(1,max(0.7,q1)) + np.random.normal(scale=(sigma2))
                         # q = q1 + np.random.normal(scale=(sigma2))
@@ -88,10 +90,11 @@ def noisyGaussianSync(producers, learners, learnerIndex, currentRound, epsilon, 
                         # q = q*(1/(5*currentRound))
                         # q = q + q1
                         # q = min(1, max(0, q))
-                        q  = currentLearner.sampleQualities(prod.index)
-                        observed.append(round(q*unitsProcured[prod.index]))
+                        # q  = currentLearner.sampleQualities(prod.index)
+                        # observed.append(round(q*unitsProcured[prod.index]))
                         # print(prod.index, currentLearner.sampleQualities(prod.index) )
-                        # observed.append(round(max(0,currentLearner.observedQuality[prod.index] + noise2)))
+                        # print(currentLearner.unitsProcured[prod.index],noise,currentLearner.observedQuality[prod.index],noise2)
+                        observed.append(round(max(0,currentLearner.observedQuality[prod.index] + noise2)))
                     else:
                         sigma = (np.sqrt(2 * np.log(1.25 / delta)) * prod.getCapacity(learnerIndex))/ (epsilon)
                         noise = np.random.normal(scale=sigma)

@@ -31,24 +31,46 @@ class Learner():
         for i in range(self.numberOfProducers):
             self.ucbCoeff[i] = (math.sqrt((3*math.log(max(2,currentRound),5))/(2*max(1,totalQuantity[i]))))*100
 
-    def playAllocationOwn(self,allocation,currentRound,producers): # Observing realization of arm pulls and updating estimates
+    # def playAllocationOwn(self,allocation,currentRound,producers): # Observing realization of arm pulls and updating estimates
+    #     qualityRealization = []
+    #     for i in range(self.numberOfProducers):
+    #         realization = producers[i].returnQualities(allocation[i])
+    #         qualityRealization.append(realization)
+    #         # 
+    #         self.unitsProcured[i] += allocation[i]
+    #         self.externalUnitsProcured[self.index][i] += allocation[i]
+    #         # 
+    #         self.numberOfTimesArmPulled[i] += 1
+    #         self.externalNumberOfTimesArmPulled[self.index][i] += 1
+    #         # 
+    #         self.observedQuality[i] += realization
+    #         self.externalObservedQualities[self.index][i] += realization
+    #         self.distribution[i][int(round(realization*100/max(1,allocation[i])))] += max(0,allocation[i])
+    #         self.sum[i] += max(0, round(allocation[i]))
+    #         # print(i, round(realization*100/max(1, allocation[i])), allocation[i])
+    #     # self.history.append([allocation[i],qualityRealization[i]] for i in range(self.numberOfProducers))
+    #     self.updateUCB(currentRound)
+    #     self.updateQualityEstimates()
+    #     return qualityRealization
+
+    # Observing realization of arm pulls and updating estimates
+    def playAllocationOwn(self, allocation, currentRound, producers):
         qualityRealization = []
         for i in range(self.numberOfProducers):
             realization = producers[i].returnQualities(allocation[i])
             qualityRealization.append(realization)
-            # 
+            #
             self.unitsProcured[i] += allocation[i]
-            self.externalUnitsProcured[self.index][i] += allocation[i]
-            # 
+            self.externalUnitsProcured[self.index][i] += 10*allocation[i]
+            #
             self.numberOfTimesArmPulled[i] += 1
-            self.externalNumberOfTimesArmPulled[self.index][i] += 1
-            # 
+            self.externalNumberOfTimesArmPulled[self.index][i] += 10
+            #
             self.observedQuality[i] += realization
-            self.externalObservedQualities[self.index][i] += realization
-            self.distribution[i][int(round(realization*100/max(1,allocation[i])))] += max(0,allocation[i])
+            self.externalObservedQualities[self.index][i] += 10*realization
+            self.distribution[i][int(
+                round(realization*100/max(1, allocation[i])))] += max(0, allocation[i])
             self.sum[i] += max(0, round(allocation[i]))
-            # print(i, round(realization*100/max(1, allocation[i])), allocation[i])
-        # self.history.append([allocation[i],qualityRealization[i]] for i in range(self.numberOfProducers))
         self.updateUCB(currentRound)
         self.updateQualityEstimates()
         return qualityRealization
