@@ -57,18 +57,18 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
             roundWiseRegret[i] += regret
             # roundWiseQuality[i] += (avgQuality - targetQuality)/noOfLearners
             if i > learner.getThreshold() or noThreshold == True:
-                if Synchronisation == 1 and i > 4*tau:
+                if Synchronisation == 1 and i > 2*tau:
                     perfectSync(Producers,Learners,learner.index,i)
                 elif Synchronisation == 2:
                     noisyLaplacianSync(Producers,Learners,learner.index,i,epsilon,subsampling,gamma)
-                elif Synchronisation == 3 and i > 4*tau:
-                    noisyGaussianSync(Producers,Learners,learner.index,i,epsilon,delta,subsampling,gamma)
+                elif Synchronisation == 3 and i > 2*tau:
+                    noisyGaussianSync(Producers,Learners,learner.index,i,epsilon,delta,subsampling,gamma,constR)
                 learner.updateThreshold(noOfRounds)
             j += 1       
             diff = [(abs(learner.qualityEstimates[k] - ActualQuality[k])/ActualQuality[k]) for k in range(noOfProducers)]
             avgDiff = sum(diff)/len(diff)
             deviation += avgDiff
-    return roundWiseRegret, roundWiseQuality
+    return roundWiseRegret, avgQuality
 
 def main():
     #Initializing parameters, learners and producers

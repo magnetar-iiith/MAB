@@ -56,7 +56,7 @@ def noisyLaplacianSync(producers, learners, learnerIndex, currentRound,epsilon,s
                 learnerIndex)
     currentLearner.resetUnreported()
 
-def noisyGaussianSync(producers, learners, learnerIndex, currentRound, epsilon, delta,subsampling,gamma):
+def noisyGaussianSync(producers, learners, learnerIndex, currentRound, epsilon, delta,subsampling,gamma,constR):
     currentLearner = None
     for learner in learners:
         if learner.index == learnerIndex:
@@ -113,7 +113,9 @@ def noisyGaussianSync(producers, learners, learnerIndex, currentRound, epsilon, 
                 unitsProcured,
                 currentLearner.numberOfTimesArmPulled,
                 currentRound,
-                learnerIndex)
+                learnerIndex,
+                producers,
+                constR)
     currentLearner.resetUnreported()
 
 def estimatedRewardForAllocation(actualQuality, allocation,costs):

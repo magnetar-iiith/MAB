@@ -1,5 +1,5 @@
 import math 
-from oracle import dpss, gss
+from oracle import dpss, gss, isInS4
 from random import choices
 
 class Learner():
@@ -90,8 +90,10 @@ class Learner():
     #     self.updateUCB(currentRound)
     #     self.updateQualityEstimates()
 
-    def playAllocationExternal(self,observedQualities,unitsProcured,numberOfTimesArmPulled,currentRound,learnerID): # Updating estimates using other player's realizations
+    def playAllocationExternal(self,observedQualities,unitsProcured,numberOfTimesArmPulled,currentRound,learnerID,producers,constR): # Updating estimates using other player's realizations
         for i in range(self.numberOfProducers):
+            if isInS4(producers[i],self.targetQuality,self.ucbEstimates,constR):
+                continue
             self.externalObservedQualities[learnerID][i] += observedQualities[i]
             self.externalNumberOfTimesArmPulled[learnerID][i] +=  numberOfTimesArmPulled[i]
             self.externalUnitsProcured[learnerID][i] += unitsProcured[i]

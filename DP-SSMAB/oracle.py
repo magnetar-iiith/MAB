@@ -20,6 +20,11 @@ def segregate(producers, n_prods, alpha, qualities, constR):
             S4.append(prod)
     return S1, S2, S3, S4
 
+def isInS4(prod, alpha, qualities, constR):
+    if qualities[prod.index] < alpha and getReward(constR,qualities,prod) < 0:
+        return True
+    return False
+
 
 def allocate(x, prod, quant,learnerID):
 	prod.updateQunatityRemaining(prod.getRemainingCapacity(learnerID) - math.floor(quant),learnerID)
