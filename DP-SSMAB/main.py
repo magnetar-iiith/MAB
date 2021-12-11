@@ -5,9 +5,9 @@ from planner import *
 from generator import generatProducers
 import matplotlib.pyplot as plt
 import numpy as np
-sync = 3
-# outname = "/home/mll/plots/final6/unsync"
-outname = "./out2"
+sync = 0
+outname = "/home/mll/plots/final8/unsync"
+# outname = "./out2"
 ep = 0.05
 delta = 10e-2
 gamma = 0.9
@@ -57,11 +57,11 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
             roundWiseRegret[i] += regret
             # roundWiseQuality[i] += (avgQuality - targetQuality)/noOfLearners
             if i > learner.getThreshold() or noThreshold == True:
-                if Synchronisation == 1:
+                if Synchronisation == 1 and i > 4*tau:
                     perfectSync(Producers,Learners,learner.index,i)
                 elif Synchronisation == 2:
                     noisyLaplacianSync(Producers,Learners,learner.index,i,epsilon,subsampling,gamma)
-                elif Synchronisation == 3 and i > tau:
+                elif Synchronisation == 3 and i > 4*tau:
                     noisyGaussianSync(Producers,Learners,learner.index,i,epsilon,delta,subsampling,gamma)
                 learner.updateThreshold(noOfRounds)
             j += 1       
