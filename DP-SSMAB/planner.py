@@ -4,7 +4,7 @@ from scipy.stats import bernoulli
 from noiseGenerator import *
 import math
 
-def perfectSync(producers,learners,learnerIndex,currentRound):
+def perfectSync(producers,learners,learnerIndex,currentRound,constR):
     currentLearner = None
     for learner in learners:
         if learner.index == learnerIndex:
@@ -16,7 +16,9 @@ def perfectSync(producers,learners,learnerIndex,currentRound):
                 currentLearner.unitsProcured,
                 currentLearner.numberOfTimesArmPulled,
                 currentRound,
-                learnerIndex)
+                learnerIndex,
+                producers,
+                constR)
     currentLearner.resetUnreported()
 
 
