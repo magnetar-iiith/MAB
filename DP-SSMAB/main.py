@@ -5,8 +5,8 @@ from planner import *
 from generator import generatProducers
 import matplotlib.pyplot as plt
 import numpy as np
-sync = 1
-outname = "/home/mll/plots/final8/unsync"
+sync = 0
+outname = "/home/mll/plots2/data1/unsync"
 # outname = "./out2"
 ep = 0.05
 delta = 10e-2
@@ -88,7 +88,7 @@ def main():
         return
     tau = 3 * math.log(noOfLearners*noOfRounds) / (2 * 0.1 * noOfLearners)
     # print(tau)
-    numberOfSimulations = 2
+    numberOfSimulations = 5
 
     indivisualTotalRegrets = [0 for i in range(noOfRounds)]
 

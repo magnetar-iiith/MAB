@@ -3,7 +3,7 @@ from oracle import dpss, gss, isInS4
 from random import choices
 
 class Learner():
-    def __init__(self,index,numberOfProducers,tau,targetQuality,numberOfLearners):
+    def __init__(self,index,numberOfProducers,tau,targetQuality,numberOfLearners,totalRounds):
         self.index = index #Index Number of the learner
         self.tau = min(1,tau)  #Initial rounds
         self.avgQuality = 0 #avgQuality of units procured
@@ -23,13 +23,14 @@ class Learner():
         self.numberOfLearners = numberOfLearners
         self.distribution = [[1 for i in range(0,101)] for j in range(numberOfProducers)]
         self.sum = [100 for j in  range(numberOfProducers)]
+        self.totalRounds = totalRounds
 
     def updateUCB(self, currentRound):  # Updating UCB estimates for each of the producer        
         totalQuantity = [0 for i in range(self.numberOfProducers)]
         for j in range(self.numberOfLearners):
             totalQuantity = [totalQuantity[i] + self.externalUnitsProcured[j][i] for i in range(self.numberOfProducers)]
         for i in range(self.numberOfProducers):
-            self.ucbCoeff[i] = (math.sqrt((3*math.log(max(2,currentRound),5))/(2*max(1,totalQuantity[i]))))*100
+            self.ucbCoeff[i] = (math.sqrt((3*math.log(max(2,currentRound/10),5))/(2*max(1,totalQuantity[i]/10))))*100
 
     # def playAllocationOwn(self,allocation,currentRound,producers): # Observing realization of arm pulls and updating estimates
     #     qualityRealization = []
@@ -91,12 +92,14 @@ class Learner():
     #     self.updateQualityEstimates()
 
     def playAllocationExternal(self,observedQualities,unitsProcured,numberOfTimesArmPulled,currentRound,learnerID,producers,constR): # Updating estimates using other player's realizations
+        # weight = math.ceil(5*(self.totalRounds - currentRound)/self.totalRounds) 
+        weight = 2
         for i in range(self.numberOfProducers):
             if isInS4(producers[i],self.targetQuality,self.ucbEstimates,constR):
                 continue
-            self.externalObservedQualities[learnerID][i] += observedQualities[i]
-            self.externalNumberOfTimesArmPulled[learnerID][i] +=  numberOfTimesArmPulled[i]
-            self.externalUnitsProcured[learnerID][i] += unitsProcured[i]
+            self.externalObservedQualities[learnerID][i] += weight*observedQualities[i]
+            self.externalNumberOfTimesArmPulled[learnerID][i] +=  weight*numberOfTimesArmPulled[i]
+            self.externalUnitsProcured[learnerID][i] += weight*unitsProcured[i]
             # realization = observedQualities[i]/max(1, unitsProcured[i])
             # print(realization)
             # self.distribution[i][round(min(100,max(1,int(realization*100))))] += max(0,round(unitsProcured[i]))
