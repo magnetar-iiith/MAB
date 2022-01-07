@@ -13,13 +13,13 @@ delta = 10e-2
 gamma = 0.9
 subs = True
 noThreshold = False
-def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearners,targetQuality,tau): #Initializing producers and learners
+def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearners,targetQuality,tau,totalRounds): #Initializing producers and learners
     learners = []
     producers = []
     Quality = []
     costs = []
     for i in range( numberOfLearners ):
-        learners.append(Learner(i,numberOfProducers,tau,targetQuality,numberOfLearners))
+        learners.append(Learner(i,numberOfProducers,tau,targetQuality,numberOfLearners,totalRounds=totalRounds))
     f = open(producerFileName, 'r')
     for i in range(numberOfProducers):
         index = ""
@@ -97,7 +97,7 @@ def main():
     qualityMet = 0
     for simulationNumber in range(numberOfSimulations):
         print("Simulation Number " + str(simulationNumber))
-        Producers, Learners ,ActualQuality, costs = initializeLearnersProducers(producerFileName=producerFileName,numberOfLearners=noOfLearners,numberOfProducers=noOfProducers,targetQuality=targetQuality,tau=tau)
+        Producers, Learners ,ActualQuality, costs = initializeLearnersProducers(producerFileName=producerFileName,numberOfLearners=noOfLearners,numberOfProducers=noOfProducers,targetQuality=targetQuality,tau=tau,totalRounds=noOfRounds)
         allocationOptimal = optimalAllocation(Producers, targetQuality, ActualQuality, constR, noOfLearners)
 
         # Main Loop
