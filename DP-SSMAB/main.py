@@ -6,12 +6,12 @@ from generator import generatProducers
 import matplotlib.pyplot as plt
 import numpy as np
 sync = 0
-outname = "/home/mll/plots2/data1/g_noisy_stop_1"
+outname = "/home/mll/plots2/data1/g_noisy_filter_4"
 # outname = "./out2"
 ep = 0.1
 delta = 10e-2
 gamma = 0.9
-stp = 0.1
+stp = 0.4
 subs = True
 noThreshold = False
 def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearners,targetQuality,tau,totalRounds): #Initializing producers and learners
