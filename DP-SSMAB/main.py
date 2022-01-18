@@ -6,11 +6,12 @@ from generator import generatProducers
 import matplotlib.pyplot as plt
 import numpy as np
 sync = 0
-outname = "/home/mll/plots2/data1/unsync"
+outname = "/home/mll/plots2/data1/g_noisy_stop_1"
 # outname = "./out2"
-ep = 0.05
+ep = 0.1
 delta = 10e-2
 gamma = 0.9
+stp = 0.1
 subs = True
 noThreshold = False
 def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearners,targetQuality,tau,totalRounds): #Initializing producers and learners
@@ -57,11 +58,11 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
             roundWiseRegret[i] += regret
             # roundWiseQuality[i] += (avgQuality - targetQuality)/noOfLearners
             if i > learner.getThreshold() or noThreshold == True:
-                if Synchronisation == 1 and i > 2*tau:
+                if Synchronisation == 1 and i > 10*tau and i < stp*noOfRounds:
                     perfectSync(Producers,Learners,learner.index,i,constR)
                 elif Synchronisation == 2:
                     noisyLaplacianSync(Producers,Learners,learner.index,i,epsilon,subsampling,gamma)
-                elif Synchronisation == 3 and i > 2*tau:
+                elif Synchronisation == 3 and i > 10*tau and i < stp*noOfRounds:
                     noisyGaussianSync(Producers,Learners,learner.index,i,epsilon,delta,subsampling,gamma,constR)
                 learner.updateThreshold(noOfRounds)
             j += 1       
@@ -77,7 +78,7 @@ def main():
     f = open(parameterFileName, 'r')
     try:
         noOfRounds, noOfProducers, noOfLearners, targetQuality, tau, constR = f.readline().split(",")
-        noOfRounds = int(noOfRounds)
+        noOfRounds = int(noOfRounds)    
         noOfProducers = int(noOfProducers)
         noOfLearners = int(noOfLearners)
         targetQuality = int(targetQuality)
@@ -87,7 +88,7 @@ def main():
         print("parameters.txt doesn't contain parameters in right format. Format - <noOfRounds>,<noOfProducers>,<noOfLearners>,<targetQuality>,<tau>")
         return
     tau = 3 * math.log(noOfLearners*noOfRounds) / (2 * 0.1 * noOfLearners)
-    # print(tau)
+    print(tau)
     numberOfSimulations = 5
 
     indivisualTotalRegrets = [0 for i in range(noOfRounds)]

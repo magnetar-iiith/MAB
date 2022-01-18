@@ -93,7 +93,7 @@ class Learner():
 
     def playAllocationExternal(self,observedQualities,unitsProcured,numberOfTimesArmPulled,currentRound,learnerID,producers,constR): # Updating estimates using other player's realizations
         # weight = math.ceil(5*(self.totalRounds - currentRound)/self.totalRounds) 
-        weight = 2
+        weight = 1
         for i in range(self.numberOfProducers):
             if isInS4(producers[i],self.targetQuality,self.ucbEstimates,constR):
                 continue
