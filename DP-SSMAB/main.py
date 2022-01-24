@@ -5,13 +5,15 @@ from planner import *
 from generator import generatProducers
 import matplotlib.pyplot as plt
 import numpy as np
-sync = 0
-outname = "/home/mll/plots2/data1/g_noisy_filter_4"
+import sys
+
+sync = int(sys.argv[1])
+outname = "/home/mll/plots2/data1/" + sys.argv[2] 
 # outname = "./out2"
-ep = 0.1
-delta = 10e-2
+ep = 1
+delta = 0.02
 gamma = 0.9
-stp = 0.4
+stp = int(sys.argv[3])
 subs = True
 noThreshold = False
 def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearners,targetQuality,tau,totalRounds): #Initializing producers and learners
@@ -40,6 +42,7 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
     roundWiseRegret = [0 for i in range(noOfRounds)]
     # roundWiseQuality = [0 for i in range(noOfRounds)]
     roundWiseQuality = 1
+    remainingBudget = epsilon
     for i in range(noOfRounds):
         # print("Round " + str(i))
         j = 0
@@ -51,6 +54,8 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
                 allocation = learner.getOptimalAllocation(Producers, constR)
             realization = learner.playAllocationOwn(allocation,i,Producers)
             regret = max(0,calculateRegret(ActualQuality,allocationOptimal[learner.index],allocation,costs))
+            if i <= tau:
+                regret = 0
             avgQuality = averageQualityForAllocation(ActualQuality,allocation)
             if avgQuality <= targetQuality:
                 roundWiseQuality = 0
@@ -61,9 +66,11 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
                 if Synchronisation == 1 and i > 10*tau and i < stp*noOfRounds:
                     perfectSync(Producers,Learners,learner.index,i,constR)
                 elif Synchronisation == 2:
-                    noisyLaplacianSync(Producers,Learners,learner.index,i,epsilon,subsampling,gamma)
+                    noisyLaplacianSync(Producers,Learners,learner.index,i,remainingBudget*0.1,subsampling,gamma)
+                    remainingBudget = 0.9*remainingBudget
                 elif Synchronisation == 3 and i > 10*tau and i < stp*noOfRounds:
-                    noisyGaussianSync(Producers,Learners,learner.index,i,epsilon,delta,subsampling,gamma,constR)
+                    noisyGaussianSync(Producers,Learners,learner.index,i,remainingBudget*0.1,delta,subsampling,gamma,constR)
+                    remainingBudget = 0.9*remainingBudget
                 learner.updateThreshold(noOfRounds)
             j += 1       
             diff = [(abs(learner.qualityEstimates[k] - ActualQuality[k])/ActualQuality[k]) for k in range(noOfProducers)]
