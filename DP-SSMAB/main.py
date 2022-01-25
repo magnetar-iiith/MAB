@@ -6,14 +6,16 @@ from generator import generatProducers
 import matplotlib.pyplot as plt
 import numpy as np
 import sys
+import thread
 
 sync = int(sys.argv[1])
-outname = "/home/mll/plots2/data1/" + sys.argv[2] 
+outname = sys.argv[2] 
+print(outname)
 # outname = "./out2"
 ep = 1
 delta = 0.02
 gamma = 0.9
-stp = int(sys.argv[3])
+stp = float(sys.argv[3])
 subs = True
 noThreshold = False
 def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearners,targetQuality,tau,totalRounds): #Initializing producers and learners
@@ -35,6 +37,7 @@ def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearn
         producers.append(Producer(int(index),int(cost),capacity,int(quality),numberOfLearners))
         Quality.append(int(quality))
         costs.append(int(cost))
+    f.close()
     return producers, learners, Quality, costs
 
 
@@ -67,10 +70,10 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
                     perfectSync(Producers,Learners,learner.index,i,constR)
                 elif Synchronisation == 2:
                     noisyLaplacianSync(Producers,Learners,learner.index,i,remainingBudget*0.1,subsampling,gamma)
-                    remainingBudget = 0.9*remainingBudget
+                    #remainingBudget = 0.9*remainingBudget
                 elif Synchronisation == 3 and i > 10*tau and i < stp*noOfRounds:
                     noisyGaussianSync(Producers,Learners,learner.index,i,remainingBudget*0.1,delta,subsampling,gamma,constR)
-                    remainingBudget = 0.9*remainingBudget
+                    #remainingBudget = 0.9*remainingBudget
                 learner.updateThreshold(noOfRounds)
             j += 1       
             diff = [(abs(learner.qualityEstimates[k] - ActualQuality[k])/ActualQuality[k]) for k in range(noOfProducers)]
@@ -94,6 +97,7 @@ def main():
     except:
         print("parameters.txt doesn't contain parameters in right format. Format - <noOfRounds>,<noOfProducers>,<noOfLearners>,<targetQuality>,<tau>")
         return
+    f.close()
     tau = 3 * math.log(noOfLearners*noOfRounds) / (2 * 0.1 * noOfLearners)
     print(tau)
     numberOfSimulations = 5
