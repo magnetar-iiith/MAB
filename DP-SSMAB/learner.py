@@ -75,7 +75,7 @@ class Learner():
             self.sum[i] += max(0, round(allocation[i]))
         self.updateUCB(currentRound)
         self.updateQualityEstimates()
-        return qualityRealization
+        # return qualityRealization
 
     # def playAllocationExternal(self,observedQualities,unitsProcured,numberOfTimesArmPulled,currentRound,learnerID): # Updating estimates using other player's realizations
     #     for i in range(self.numberOfProducers):
@@ -99,8 +99,8 @@ class Learner():
         for i in range(self.numberOfProducers):
             if isInS4(producers[i],self.targetQuality,self.ucbEstimates,constR):
                 continue
-            if observedQualities[i] >= self.qualityEstimates[i] + weight2*self.ucbCoeff[i] or observedQualities[i] <= self.qualityEstimates[i] - weight2*self.ucbCoeff[i]:
-                continue
+            # if observedQualities[i] >= self.qualityEstimates[i] + weight2*self.ucbCoeff[i] or observedQualities[i] <= self.qualityEstimates[i] - weight2*self.ucbCoeff[i]:
+            #     continue
             self.externalObservedQualities[learnerID][i] += weight*observedQualities[i]
             self.externalNumberOfTimesArmPulled[learnerID][i] +=  weight*numberOfTimesArmPulled[i]
             self.externalUnitsProcured[learnerID][i] += weight*unitsProcured[i]

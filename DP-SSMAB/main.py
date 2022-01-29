@@ -9,7 +9,6 @@ import sys
 
 sync = int(sys.argv[1])
 outname = sys.argv[2] 
-print(outname)
 # outname = "./out2"
 ep = 1
 delta = 0.02
@@ -42,42 +41,27 @@ def initializeLearnersProducers(producerFileName,numberOfProducers,numberOfLearn
 
 def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, ActualQuality, allocationOptimal,targetQuality,noOfLearners,Synchronisation,costs,epsilon,delta,subsampling,gamma):
     roundWiseRegret = [0 for i in range(noOfRounds)]
-    # roundWiseQuality = [0 for i in range(noOfRounds)]
-    roundWiseQuality = 1
-    remainingBudget = epsilon
     for i in range(noOfRounds):
-        # print("Round " + str(i))
-        j = 0
-        deviation = 0
         for learner in Learners:
             if i <= tau:
                 allocation = [k.getCapacity(learner.index) for k in Producers]
+                regret = 0
             else:
                 allocation = learner.getOptimalAllocation(Producers, constR)
-            realization = learner.playAllocationOwn(allocation,i,Producers)
-            regret = 0
-            if i > tau:
                 regret = max(0,calculateRegret(ActualQuality,allocationOptimal[learner.index],allocation,costs))
+            learner.playAllocationOwn(allocation,i,Producers)
             avgQuality = averageQualityForAllocation(ActualQuality,allocation)
-            if avgQuality <= targetQuality:
-                roundWiseQuality = 0
-                # regret = estimatedRewardForAllocation(ActualQuality,allocationOptimal[learner.index],costs)
             roundWiseRegret[i] += regret
-            # roundWiseQuality[i] += (avgQuality - targetQuality)/noOfLearners
             if i > learner.getThreshold() or noThreshold == True:
-                if Synchronisation == 1 and i > 10*tau and i < stp*noOfRounds:
+                # if Synchronisation == 1 and i > 10*tau and i < stp*noOfRounds:
+                if Synchronisation == 1:
                     perfectSync(Producers,Learners,learner.index,i,constR)
                 elif Synchronisation == 2:
-                    noisyLaplacianSync(Producers,Learners,learner.index,i,remainingBudget*0.1,subsampling,gamma)
-                    #remainingBudget = 0.9*remainingBudget
-                elif Synchronisation == 3 and i > 10*tau and i < stp*noOfRounds:
-                    noisyGaussianSync(Producers,Learners,learner.index,i,remainingBudget*0.1,delta,subsampling,gamma,constR)
-                    #remainingBudget = 0.9*remainingBudget
+                    noisyLaplacianSync(Producers,Learners,learner.index,i,epsilon,subsampling,gamma)
+                # elif Synchronisation == 3 and i > 10*tau and i < stp*noOfRounds:
+                elif Synchronisation == 3:
+                    noisyGaussianSync(Producers,Learners,learner.index,i,epsilon,delta,subsampling,gamma,constR)
                 learner.updateThreshold(noOfRounds)
-            j += 1       
-            # diff = [(abs(learner.qualityEstimates[k] - ActualQuality[k])/ActualQuality[k]) for k in range(noOfProducers)]
-            # avgDiff = sum(diff)/len(diff)
-            # deviation += avgDiff
     return roundWiseRegret, avgQuality
 
 def main():
