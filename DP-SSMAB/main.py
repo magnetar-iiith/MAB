@@ -6,7 +6,6 @@ from generator import generatProducers
 import matplotlib.pyplot as plt
 import numpy as np
 import sys
-import thread
 
 sync = int(sys.argv[1])
 outname = sys.argv[2] 
@@ -56,9 +55,9 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
             else:
                 allocation = learner.getOptimalAllocation(Producers, constR)
             realization = learner.playAllocationOwn(allocation,i,Producers)
-            regret = max(0,calculateRegret(ActualQuality,allocationOptimal[learner.index],allocation,costs))
-            if i <= tau:
-                regret = 0
+            regret = 0
+            if i > tau:
+                regret = max(0,calculateRegret(ActualQuality,allocationOptimal[learner.index],allocation,costs))
             avgQuality = averageQualityForAllocation(ActualQuality,allocation)
             if avgQuality <= targetQuality:
                 roundWiseQuality = 0
@@ -76,9 +75,9 @@ def playRounds(noOfRounds, Learners, tau, noOfProducers, Producers, constR, Actu
                     #remainingBudget = 0.9*remainingBudget
                 learner.updateThreshold(noOfRounds)
             j += 1       
-            diff = [(abs(learner.qualityEstimates[k] - ActualQuality[k])/ActualQuality[k]) for k in range(noOfProducers)]
-            avgDiff = sum(diff)/len(diff)
-            deviation += avgDiff
+            # diff = [(abs(learner.qualityEstimates[k] - ActualQuality[k])/ActualQuality[k]) for k in range(noOfProducers)]
+            # avgDiff = sum(diff)/len(diff)
+            # deviation += avgDiff
     return roundWiseRegret, avgQuality
 
 def main():
