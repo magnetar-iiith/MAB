@@ -1,4 +1,5 @@
-import random
+import numpy as np
+import os,time
 
 def generatProducers():
     parameterFileName = "parameters.txt"
@@ -19,15 +20,16 @@ def generatProducers():
 
     f = open(producerFileName,'w')
     for i in range(noOfProducers):
-        cost = random.randint(1, 100)
-        quality = random.randint(1, 100)
+        cost = np.random.randint(1, 100)
+        quality = np.random.randint(1, 100)
         for j in range(noOfLearners):
-            entry = str(i) + "," + str(cost) + "," + str(quality) + "," + str(random.randint(1,50)) +"\n"
+            entry = str(i) + "," + str(cost) + "," + str(quality) + "," + str(np.random.randint(1,50)) +"\n"
             f.write(entry)
     f.close()
 
 
 def main():
+    np.random.seed((os.getpid() * int(time.time())) % 123456789)
     generatProducers()
 
 

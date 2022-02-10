@@ -1,5 +1,10 @@
 import numpy as np
-from scipy.stats import bernoulli
+from numba import jit
+
+@jit(nopython=True)
+def getBinomial(size,p):
+    return np.random.binomial(size, p)
+
 class Producer():
     def __init__(self,index,cost,capacity,quality,numberOfLearners):
         self.index = index #Index number of the producer
@@ -11,11 +16,11 @@ class Producer():
         for c in capacity:
             self.__capacity.append(c)
             self.__remainingCapacity.append(c)
+        # np.random.seed((os.getpid() * int(time.time())) % 123456789)
 
     def returnQualities(self,size): #Returns reward realization of arm pulls
-        t = np.random.binomial(size, self.__quality/100, 1)[0]
-        return t
-
+        return getBinomial(size, self.__quality/100)
+        
     def getCapacity(self,learnerID): #get function for max capacity
         return self.__capacity[learnerID]
 

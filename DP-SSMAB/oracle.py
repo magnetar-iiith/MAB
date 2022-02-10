@@ -11,13 +11,13 @@ def segregate(producers, n_prods, alpha, qualities, constR):
         prod = producers[i]
         # print(qualities[prod.index])
         if(qualities[prod.index] >= alpha and getReward(constR,qualities,prod) >= 0):
-            S1.append(prod)
+            S1 += [prod]
         elif(qualities[prod.index] > alpha and getReward(constR, qualities, prod) < 0):
-            S2.append(prod)
+            S2 += [prod]
         elif(qualities[prod.index] < alpha and getReward(constR, qualities, prod) > 0):
-            S3.append(prod)
+            S3 += [prod]
         else:
-            S4.append(prod)
+            S4 += [prod]
     return S1, S2, S3, S4
 
 def isInS4(prod, alpha, qualities, constR):
@@ -84,8 +84,8 @@ def dpss(producers, alpha, qualityEstimate,constR):
 
 def gss(producers, alpha, qualityEstimate, constR, learnerID):
     n_prods = len(producers)
-    S1, S2, S3, S4 = segregate(producers, n_prods, alpha, qualityEstimate, constR)
     x = [0 for i in range(n_prods)]
+    S1, S2, S3, S4 = segregate(producers, n_prods, alpha, qualityEstimate, constR)
     d = 0
     # print(S1)
     for prod in S1:
