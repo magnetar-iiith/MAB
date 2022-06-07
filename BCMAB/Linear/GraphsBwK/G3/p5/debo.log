@@ -1,0 +1,25 @@
+==========================================
+SLURM_JOB_ID = 536181
+SLURM_NODELIST = gnode63
+SLURM_JOB_GPUS = 0
+==========================================
+/home2/debo/.sdkman/bin/sdkman-init.sh: line 163: cannot create temp file for here-document: No space left on device
+Iteration 1
+Iteration 2
+Iteration 3
+Iteration 4
+Iteration 5
+Iteration 6
+Iteration 7
+Iteration 8
+Iteration 9
+Iteration 10
+Iteration 11
+Iteration 12
+Iteration 13
+Iteration 14
+Iteration 15
+
+real	131m15.310s
+user	131m12.625s
+sys	0m1.648s

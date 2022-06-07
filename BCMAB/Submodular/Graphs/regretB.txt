@@ -1,0 +1,12 @@
+N = 3
+T = 3
+
+Budget = [1, 2, 3]
+NUMBER_OF_ITERATIONS = 1
+
+OPT_bpb = [1.41156, 3.11039, 4.24431]
+
+OPT_marginal_equaldist = [2.76667, 5.54582, 8.30226]
+
+OPT_marginal_single = [2.76875, 5.54388, 8.29462]
+

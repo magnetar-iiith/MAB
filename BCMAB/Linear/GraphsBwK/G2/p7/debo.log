@@ -1,0 +1,24 @@
+==========================================
+SLURM_JOB_ID = 535344
+SLURM_NODELIST = gnode40
+SLURM_JOB_GPUS = 0
+==========================================
+Iteration 1
+Iteration 2
+Iteration 3
+Iteration 4
+Iteration 5
+Iteration 6
+Iteration 7
+Iteration 8
+Iteration 9
+Iteration 10
+Iteration 11
+Iteration 12
+Iteration 13
+Iteration 14
+Iteration 15
+
+real	1074m56.931s
+user	1074m45.822s
+sys	0m8.289s
