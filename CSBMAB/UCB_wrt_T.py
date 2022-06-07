@@ -11,31 +11,26 @@ if dp_enabled is True:
 NUMBER_OF_ITERATIONS = 300
 if dp_enabled is True:
     NUMBER_OF_ITERATIONS = 30
-batch_size = 1
 factor = 1
-alpha = 2
+alpha = 5
+d = N + 1
+batch_size = 1
+submodular_setting = True
 
 """ Debug / Test. Uncomment line to overwrite existing value """
-# N = 6  # Number of workers
-# Tasks = list(range(100, 101, 30))  # Number of tasks
-# Budget = list(range(1000, 1001, 500))
-# # batch_size = 100
-# NUMBER_OF_ITERATIONS = 50
+N = 10  # Number of workers
+d = N + 1
+Tasks = list(range(10, 101, 10))
+Budget = [100]
+NUMBER_OF_ITERATIONS = 30
 
 
 """ Set Up """
-epsilonB = [[0 for _ in range(len(Budget))] for _ in range(2)]
-for b in range(len(Budget)):
-    epsilonB[0][b] = int(Budget[b] ** (1 / 2))
-    epsilonB[1][b] = int(Budget[b] ** (2 / 3))
 Regret_Greedy = [[0 for _ in range(len(Tasks))] for _ in range(len(Budget))]
-Regret_Budget_Separated_Greedy = [
-    [[0 for _ in range(len(Tasks))] for _ in range(2)] for _ in range(len(Budget))
-]
-Regret_DP = [[0 for _ in range(len(Tasks))] for _ in range(len(Budget))]
-Regret_Budget_Separated_DP = [
-    [[0 for _ in range(len(Tasks))] for _ in range(2)] for _ in range(len(Budget))
-]
+Regret_csb = [[0 for _ in range(len(Tasks))] for _ in range(len(Budget))]
+Regret_csb_totB = [[0 for _ in range(len(Tasks))] for _ in range(len(Budget))]
+Regret = [[0 for _ in range(len(Tasks))] for _ in range(len(Budget))]
+RHS = [[0 for _ in range(len(Tasks))] for _ in range(len(Budget))]
 
 """ Repeated Experiment """
 for iter in range(NUMBER_OF_ITERATIONS):
@@ -45,110 +40,87 @@ for iter in range(NUMBER_OF_ITERATIONS):
     Worker = []
     for i in range(N):
         mu_i = round(uniform(factor / 10, factor), 5)
-        c_i = randint(1, 10)
+        c_i = round(uniform(factor / 10, factor), 5)
         Worker.append([i, mu_i, c_i, round(mu_i / c_i, 5)])
-    Worker.sort(key=lambda x: x[bangperbuck], reverse=True)
-    # print(Worker)
 
-    Reward_from_Greedy_Algorithm = [[] for _ in range(len(Budget))]
-    Reward_from_DP_Algorithm = [[] for _ in range(len(Budget))]
     for b in range(len(Budget)):
         # print("Budget", str(Budget[b]))
         for t in range(len(Tasks)):
+            # B = 1.575 * Tasks[t]s
             # print("Task", str(Tasks[t]))
-            reward_greedy, _ = greedy_algo(Worker, N, Budget[b], Tasks[t])
-            Reward_from_Greedy_Algorithm[b].append(reward_greedy)
-            if dp_enabled is True:
-                reward_dp, _ = dp_algo(Worker, N, Budget[b], Tasks[t])
-                Reward_from_DP_Algorithm[b].append(reward_dp)
-            Worker.sort(key=lambda x: x[id], reverse=False)
 
-            oracle = "greedy"
-            """ UCB """
-            Regret_Greedy[b][t] += reward_greedy - UCB(
-                N, Tasks[t], Budget[b], Worker, batch_size, alpha, factor, oracle
-            )
+            if submodular_setting:
+                OPT_Greedy, _ = greedy_algo(
+                    Worker, N, Budget[b], Tasks[t], submodular_setting
+                )
+                Regret_Greedy[b][t] = OPT_Greedy - UCB(
+                    N,
+                    Tasks[t],
+                    Budget[b],
+                    Worker,
+                    batch_size,
+                    alpha,
+                    factor,
+                    "greedy",
+                    submodular_setting,
+                )
+            else:
+                OPT_LP = optlp(Worker, N, B, Tasks[t])
 
-            """ Epsilon Greedy """
-            """ 0: eB = B^(1/2)      1: eB = B^(2/3) """
-            for idx in range(2):
-                Regret_Budget_Separated_Greedy[b][idx][
-                    t
-                ] += reward_greedy - epsilon_greedy(
-                    idx, N, Tasks[t], Budget[b], Worker, epsilonB[idx][b], oracle
+                Regret_csb[b][t] = OPT_LP - csb_w_knapsack(Worker, N, B, Tasks[t])
+                Regret_csb_totB[b][t] = OPT_LP - csb_w_knapsack(Worker, N, B, Tasks[t])
+
+                Regret[b][t] = OPT_LP - rew(Worker, N, B, Tasks[t], alpha)
+
+                Regret_Greedy[b][t] = OPT_LP - UCB(
+                    N, Tasks[t], B, Worker, batch_size, alpha, factor, "greedy"
                 )
 
-            if dp_enabled is True:
-                oracle = "dp"
-                """ UCB """
-                Regret_DP[b][t] += reward_dp - UCB(
-                    N, Tasks[t], Budget[b], Worker, batch_size, alpha, factor, oracle
-                )
+                RHS[b][t] = sqrt(log(d * Tasks[t])) * (
+                    sqrt(N * OPT_LP) + OPT_LP * sqrt(N / B)
+                ) + N * log(d * Tasks[t]) * log(Tasks[t])
+        # write_metadata_to_file(
+        #     "it" + str(iter) + ".txt",
+        #     RHS,
+        #     Regret,
+        #     Regret_csb,
+        #     Regret_csb_totB,
+        #     Regret_Greedy,
+        # )
 
-                """ Epsilon Greedy """
-                """ 0: eB = B^(1/2)      1: eB = B^(2/3) """
-                for idx in range(2):
-                    Regret_Budget_Separated_DP[b][idx][t] += reward_dp - epsilon_greedy(
-                        idx, N, Tasks[t], Budget[b], Worker, epsilonB[idx][b], oracle
-                    )
-
-""" Taking Average Regret over Iterations """
 for b in range(len(Budget)):
     for t in range(len(Tasks)):
-        Regret_Greedy[b][t] = round(Regret_Greedy[b][t] / NUMBER_OF_ITERATIONS, 5)
-        for idx in range(2):
-            Regret_Budget_Separated_Greedy[b][idx][t] = round(
-                Regret_Budget_Separated_Greedy[b][idx][t] / NUMBER_OF_ITERATIONS, 5
+        if not submodular_setting:
+            Regret[b][t] = round(Regret[b][t] / NUMBER_OF_ITERATIONS, 5)
+            Regret_csb[b][t] = round(Regret_csb[b][t] / NUMBER_OF_ITERATIONS, 5)
+            Regret_csb_totB[b][t] = round(
+                Regret_csb_totB[b][t] / NUMBER_OF_ITERATIONS, 5
             )
-        if dp_enabled is True:
-            Regret_DP[b][t] = round(Regret_DP[b][t] / NUMBER_OF_ITERATIONS, 5)
-            for idx in range(2):
-                Regret_Budget_Separated_DP[b][idx][t] = round(
-                    Regret_Budget_Separated_DP[b][idx][t] / NUMBER_OF_ITERATIONS, 5
-                )
-
-# print(Regret_Budget_Separated_Greedy)
-
-""" Plotting the Graphs and saving them """
+        Regret_Greedy[b][t] = round(Regret_Greedy[b][t] / NUMBER_OF_ITERATIONS, 5)
 
 
 def plot_graph():
+    # plt.xscale("log")
     for b in range(len(Budget)):
-        plt.plot(
-            Tasks, Regret_Greedy[b], label="greedy ucb for budget = " + str(Budget[b])
-        )
-        plt.plot(
-            Tasks,
-            Regret_Budget_Separated_Greedy[b][0],
-            label="greedy epsilon 1/2 for budget = " + str(Budget[b]),
-        )
-        plt.plot(
-            Tasks,
-            Regret_Budget_Separated_Greedy[b][1],
-            label="greedy epsilon 2/3 for budget = " + str(Budget[b]),
-        )
-        if dp_enabled is True:
-            plt.plot(Tasks, Regret_DP[b], label="dp ucb for budget = " + str(Budget[b]))
-            plt.plot(
-                Tasks,
-                Regret_Budget_Separated_DP[b][0],
-                label="dp epsilon 1/2 for budget = " + str(Budget[b]),
-            )
-            plt.plot(
-                Tasks,
-                Regret_Budget_Separated_DP[b][1],
-                label="dp epsilon 2/3 for budget = " + str(Budget[b]),
-            )
+        if not submodular_setting:
+            # plt.plot(Tasks, RHS[b], label="RHS")
+            plt.plot(Tasks, Regret[b], label="Regret")
+            plt.plot(Tasks, Regret_csb[b], label="csb-knapsack ucb")
+            plt.plot(Tasks, Regret_csb_totB[b], label="csb-knapsack-totB ucb")
+        plt.plot(Tasks, Regret_Greedy[b], label="greedy ucb")
+        # if dp_enabled is True:
+        #     plt.plot(Tasks, Regret_DP[b], label="dp ucb for budget = " + str(Budget[b]))
 
     plt.xlabel("Tasks")
     plt.ylabel("Regret")
     # plt.ylim(-10, 50)
     plt.title("Regret wrt T")
     plt.legend()
-    if dp_enabled is True:
-        plt.savefig(dest_folder + "ucb_greedy_T" + ".jpg")
-    else:
-        plt.savefig(dest_folder + "ucb_greedy_T_onlyGreedy" + ".jpg")
+    # if dp_enabled is True:
+    #     plt.savefig(dest_folder + "ucb_greedy_T" + ".jpg")
+    # else:
+    #     plt.savefig(dest_folder + "ucb_greedy_T_onlyGreedy" + ".jpg")
+    plt.savefig(dest_folder + "regret_T" + ".jpg")
     plt.clf()
 
 
@@ -164,37 +136,39 @@ def write_metadata_to_file(filename):
     f.write("\n")
     f.write("Tasks = " + str(Tasks))
     f.write("\n")
-    f.write("NUMBER_OF_ITERATIONS = " + str(NUMBER_OF_ITERATIONS))
-    f.write("\n")
     f.write("\n")
     f.write("Budget = " + str(Budget))
     f.write("\n")
+    f.write("NUMBER_OF_ITERATIONS = " + str(NUMBER_OF_ITERATIONS))
     f.write("\n")
-
+    f.write("\n")
+    if not submodular_setting:
+        f.write("RHS_Term = " + str(RHS))
+        f.write("\n")
+        f.write("\n")
+        f.write("Regret = " + str(Regret))
+        f.write("\n")
+        f.write("\n")
+        f.write("Regret_csb = " + str(Regret_csb))
+        f.write("\n")
+        f.write("\n")
+        f.write("Regret_csb_totB = " + str(Regret_csb_totB))
+        f.write("\n")
+        f.write("\n")
     f.write("Regret_Greedy = " + str(Regret_Greedy))
     f.write("\n")
     f.write("\n")
-    f.write("Regret_epsilon = " + str(Regret_Budget_Separated_Greedy))
-    f.write("\n")
-    f.write("\n")
-    f.write("Reward_from_Greedy_Algorithm = " + str(Reward_from_Greedy_Algorithm))
-    f.write("\n")
-    f.write("\n")
-
-    if dp_enabled is True:
-        f.write("Regret_DP = " + str(Regret_DP))
-        f.write("\n")
-        f.write("\n")
-        f.write("Regret_epsilon = " + str(Regret_Budget_Separated_DP))
-        f.write("\n")
-        f.write("\n")
-        f.write("Reward_from_DP_Algorithm = " + str(Reward_from_DP_Algorithm))
-        f.write("\n")
 
     f.close()
 
 
-if dp_enabled is True:
-    write_metadata_to_file(dest_folder + "meta_data_T.txt")
-else:
-    write_metadata_to_file(dest_folder + "meta_data_T_onlyGreedy.txt")
+write_metadata_to_file(dest_folder + "regret_T.txt")
+
+
+# if dp_enabled is True:
+#     write_metadata_to_file(dest_folder + "meta_data_T.txt")
+# else:
+# #     write_metadata_to_file(dest_folder + "meta_data_T_onlyGreedy.txt")
+# write_metadata_to_file(
+#     dest_folder + "regret_T.txt", RHS, Regret, Regret_csb, Regret_Greedy
+# )
