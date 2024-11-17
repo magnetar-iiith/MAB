@@ -1,4 +1,4 @@
-from FCL.exp import Experiment
+from src.exp import Experiment
 
 
 T = 100000
