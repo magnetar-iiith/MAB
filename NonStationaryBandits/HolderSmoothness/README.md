@@ -36,9 +36,10 @@ NumPy 2.3.5, Numba 0.63.1, SciPy 1.16.3 and Matplotlib 3.10.7.
        python run_experiment.py --horizon 10000000 --seed 42 --trials 10 --c0 C0
 
 3. Check that the fast MDBE kernel agrees with the literal implementation on
-   every output, on the moving peak and on the stationary tuning peaks:
+   every output, on the moving peak and on the stationary tuning peaks (the
+   check reported in Appendix D of the extended version):
 
-       python verify_optimized_mdbe_code.py --horizon 20000 --seed 42 --trials 2 --c0 0.3 C0
+       python verify_optimized_mdbe_code.py --horizon 20000 --seed 42 --trials 2 --c0 0.3 0.6 0.65 0.7
 
    It prints `ALL OUTPUTS AGREE` and exits with status 0 when every output
    agrees. The literal implementation is slow (about 3 minutes per run at
@@ -115,4 +116,30 @@ evictions, replays and blocks.
 | `nsb/tuning.py` | tuning of c0 |
 | `nsb/bounds.py` | the lower and upper bounds of Figure 1(b) |
 | `nsb/figures.py` | Figure 1 |
+
+## License
+
+The code in this folder is released under the MIT License:
+
+    MIT License
+
+    Copyright (c) 2026 Faiz Akhtar, Monosij Roy and Sujit Gujar
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
 

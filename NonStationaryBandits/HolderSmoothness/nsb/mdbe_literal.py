@@ -2,7 +2,7 @@
 
 This follows the pseudocode of Nguyen, Gaucher and Vernade, "Non-Stationary
 Lipschitz Bandits" (NeurIPS 2025), Section 3 (Algorithms 1-2, Eqs. (1)-(2),
-rule (*)) and Appendix B, as restated in Appendix A of our supplement, with
+rule (*)) and Appendix B, as restated in Appendix A of our extended version, with
 no shortcut:
 
 * episodes of blocks m = 1, 2, ...; block m lasts 8^m rounds and has master
@@ -28,7 +28,7 @@ no shortcut:
   The set of bins active throughout [s1, s2] is the intersection of the
   recorded active sets of those rounds.
 
-Conventions fixed in Appendix A of the supplement: depth-0 replays are not
+Conventions fixed in Appendix A of the extended version: depth-0 replays are not
 drawn (the single bin of depth 0 can neither be evicted nor change the
 sampling distribution); windows have s1 < s2; all evictions of a round are
 decided from the active sets of that round and applied at its end (NGV

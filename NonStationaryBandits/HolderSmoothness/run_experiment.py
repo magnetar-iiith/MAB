@@ -1,5 +1,5 @@
 """Tune MDBE's constant c0, then run MDBE, BinningUCB and uniform play on the
-moving quadratic peak, and write the results and Figure 2 of the paper.
+moving quadratic peak, and write the results and Figure 1 of the paper.
 
 Example (the run reported in the paper):
 
@@ -19,7 +19,7 @@ Steps:
    10^4, 3*10^4, 10^5, ... up to ``--horizon`` (the horizon itself included),
    with ``--trials`` runs each.  Runs with the same trial index share their
    random seeds, so all algorithms see the same reward noise.
-3. Write the results and Figure 2 into ``--out``.
+3. Write the results and Figure 1 into ``--out``.
 
 Runs are distributed over ``--workers`` processes; apart from timings, the
 results do not depend on the number of workers.

@@ -1,8 +1,9 @@
-"""Bounds plotted in Figure 2(b) of the paper.
+"""Bounds plotted in Figure 1(b) of the paper.
 
-Lower bound: the explicit minimax lower bound of the supplement (Section C).
+Lower bound: the explicit minimax lower bound of the extended version
+(Appendix C).
 
-Everything here follows the explicit statements of the supplement:
+Everything here follows the explicit statements of the extended version:
 
 * Lemma C.1 (one block): a block of rounds with deterministic envelope q_t and
   N hidden tents of radius 1/(2N) has Bayes regret at least
@@ -158,7 +159,7 @@ def moving_peak_lambda2(A: float = 0.5, amp: float = 0.4) -> float:
 
 
 # ----------------------------------------------------------------------------
-# Upper bound: main-paper Theorem 5.4 (supplement Theorem B.3), the regret
+# Upper bound: main-paper Theorem 5.4 (extended version Theorem B.3), the regret
 # bound of MDBE on the Hoelder gap class H_T(beta, lambda), 0 < beta <= 2.
 # ----------------------------------------------------------------------------
 def ngv_constant_floor() -> float:

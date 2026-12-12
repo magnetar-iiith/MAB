@@ -1,4 +1,4 @@
-"""Figure 2 of the paper: (a) cumulative regret at the longest horizon,
+"""Figure 1 of the paper: (a) cumulative regret at the longest horizon,
 (b) MDBE's final regret with its proven upper bound and the minimax lower bound."""
 from __future__ import annotations
 
