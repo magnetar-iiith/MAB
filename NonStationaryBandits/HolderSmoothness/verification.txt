@@ -1,0 +1,13 @@
+    moving peak, T=20000 seed=42 trial=0 c0=0.3: AGREE  (regret 1382.9068, 44 restarts, 746 evictions, 912 replays, 145 blocks; optimized 0.28 s, literal 3.0 s)
+    moving peak, T=20000 seed=42 trial=1 c0=0.3: AGREE  (regret 1460.3054, 52 restarts, 797 evictions, 903 replays, 165 blocks; optimized 0.01 s, literal 2.7 s)
+    moving peak, T=20000 seed=42 trial=0 c0=0.6: AGREE  (regret 1564.7000, 0 restarts, 46 evictions, 199 replays, 5 blocks; optimized 0.02 s, literal 225.1 s)
+    moving peak, T=20000 seed=42 trial=1 c0=0.6: AGREE  (regret 1454.8756, 1 restarts, 80 evictions, 241 replays, 9 blocks; optimized 0.03 s, literal 169.0 s)
+    moving peak, T=20000 seed=42 trial=0 c0=0.7: AGREE  (regret 1608.0947, 0 restarts, 37 evictions, 199 replays, 5 blocks; optimized 0.04 s, literal 142.6 s)
+    moving peak, T=20000 seed=42 trial=1 c0=0.7: AGREE  (regret 1585.1654, 0 restarts, 20 evictions, 185 replays, 5 blocks; optimized 0.10 s, literal 170.8 s)
+stationary peak, T=20000 seed=42 trial=0 c0=0.3: AGREE  (regret 1064.8743, 54 restarts, 831 evictions, 950 replays, 175 blocks; optimized 0.01 s, literal 1.8 s)
+stationary peak, T=20000 seed=42 trial=1 c0=0.3: AGREE  (regret 1483.8400, 49 restarts, 797 evictions, 938 replays, 160 blocks; optimized 0.01 s, literal 1.9 s)
+stationary peak, T=20000 seed=42 trial=0 c0=0.6: AGREE  (regret 1230.2590, 1 restarts, 59 evictions, 333 replays, 10 blocks; optimized 0.02 s, literal 27.5 s)
+stationary peak, T=20000 seed=42 trial=1 c0=0.6: AGREE  (regret 1409.4519, 0 restarts, 27 evictions, 216 replays, 5 blocks; optimized 0.04 s, literal 135.0 s)
+stationary peak, T=20000 seed=42 trial=0 c0=0.7: AGREE  (regret 1238.2144, 0 restarts, 35 evictions, 216 replays, 5 blocks; optimized 0.04 s, literal 135.5 s)
+stationary peak, T=20000 seed=42 trial=1 c0=0.7: AGREE  (regret 1684.7333, 0 restarts, 4 evictions, 216 replays, 5 blocks; optimized 0.10 s, literal 166.9 s)
+ALL OUTPUTS AGREE

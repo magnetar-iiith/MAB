@@ -1,0 +1,47 @@
+{
+  "horizon": 10000000,
+  "horizons": [
+    10000,
+    30000,
+    100000,
+    300000,
+    1000000,
+    3000000,
+    10000000
+  ],
+  "seed": 42,
+  "trials": 10,
+  "tune": 0.1,
+  "tune_trials": 10,
+  "c0_range": [
+    0.1,
+    2.0
+  ],
+  "precision": 0.05,
+  "search": "scan",
+  "c0": 0.65,
+  "binning_ucb_c": 1.0,
+  "environment": {
+    "A": 0.5,
+    "centre": 0.5,
+    "amp": 0.4,
+    "cycles": 1.0,
+    "tuning_peak_range": [
+      0.1,
+      0.9
+    ]
+  },
+  "bounds": {
+    "beta": 2.0,
+    "lambda_2": 14.212230337568675,
+    "ngv_constant_floor": 489495.6595693248
+  },
+  "python": "3.11.9",
+  "numpy": "2.3.5",
+  "numba": "0.63.1",
+  "scipy": "1.16.3",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "workers": 19,
+  "tuning_seconds": 5628.4,
+  "wall_clock_seconds": 8322.4
+}

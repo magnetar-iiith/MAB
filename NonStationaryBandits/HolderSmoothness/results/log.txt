@@ -1,0 +1,52 @@
+python 3.11.9 on Windows-10-10.0.26200-SP0, 19 worker processes
+command: run_experiment.py --horizon 10000000 --seed 42 --trials 10 --tune 0.1
+[tune] stationary peaks, T = 10000000, 10 runs per c0; c0 passes if at most 0 of 10 runs restart (false-restart probability < 0.1); scan over c0 = 0.1, 0.15, ..., 2
+[tune] c0 = 0.1    fail  (runs with a restart: >0/10; 12 s)
+[tune] c0 = 0.15   fail  (runs with a restart: >0/10; 2 s)
+[tune] c0 = 0.2    fail  (runs with a restart: >0/10; 2 s)
+[tune] c0 = 0.25   fail  (runs with a restart: >0/10; 2 s)
+[tune] c0 = 0.3    fail  (runs with a restart: >0/10; 2 s)
+[tune] c0 = 0.35   fail  (runs with a restart: >0/10; 2 s)
+[tune] c0 = 0.4    fail  (runs with a restart: >0/10; 2 s)
+[tune] c0 = 0.45   fail  (runs with a restart: >0/10; 2 s)
+[tune] c0 = 0.5    fail  (runs with a restart: >0/10; 16 s)
+[tune] c0 = 0.55   fail  (runs with a restart: >0/10; 18 s)
+[tune] c0 = 0.6    fail  (runs with a restart: >0/10; 1103 s)
+[tune] c0 = 0.65   pass  (runs with a restart: 0/10; 4456 s)
+[tune] reference c0 = 20.01 (analysis): restarts in 0/10 runs, 0 evictions, regret / uniform-play regret = 1.0000
+[tune] selected c0 = 0.65
+[run] moving peak, horizons [10000, 30000, 100000, 300000, 1000000, 3000000, 10000000], 10 runs, MDBE c0 = 0.65, BinningUCB c = 1
+  10/210 runs done (479 s)
+  20/210 runs done (524 s)
+  30/210 runs done (530 s)
+  40/210 runs done (531 s)
+  50/210 runs done (531 s)
+  60/210 runs done (540 s)
+  70/210 runs done (543 s)
+  80/210 runs done (545 s)
+  90/210 runs done (546 s)
+  100/210 runs done (546 s)
+  110/210 runs done (546 s)
+  120/210 runs done (546 s)
+  130/210 runs done (546 s)
+  140/210 runs done (546 s)
+  150/210 runs done (546 s)
+  160/210 runs done (546 s)
+  170/210 runs done (546 s)
+  180/210 runs done (546 s)
+  190/210 runs done (546 s)
+  200/210 runs done (585 s)
+  210/210 runs done (2686 s)
+
+final regret (mean over runs) and ratio to uniform play's expected regret
+         T                   MDBE             BinningUCB                Uniform
+     10000          818.1 (1.002)          296.1 (0.363)          814.9 (0.998)
+     30000         2447.8 (0.999)          707.9 (0.289)         2452.7 (1.001)
+    100000         8066.1 (0.988)         1677.8 (0.205)         8168.1 (1.000)
+    300000        23570.9 (0.962)         3647.3 (0.149)        24506.4 (1.000)
+   1000000        69835.7 (0.855)         8598.5 (0.105)        81680.9 (1.000)
+   3000000       222176.8 (0.907)        18539.7 (0.076)       245029.0 (1.000)
+  10000000       549480.0 (0.673)        42078.4 (0.051)       816779.1 (1.000)
+
+bounds at T = 10000000: minimax lower bound 1.744e+04, proven upper bound 1.414e+13
+results in results (8322 s)
